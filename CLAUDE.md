@@ -1,0 +1,41 @@
+# Quokka — web del cliente (tuweeb)
+
+Dominio: **quokka.tuweeb.com** · repo `turnoxok/quokka4` · cliente `quokka4` en la fábrica.
+(El repo `quokka` viejo ya no existe; si alguien lo nombra, es este.)
+
+## Qué tiene
+- Web 3D con varios salones del mismo dueño (botones para elegir salón, cada uno con su diseño; "Selva" cambia fondo y colores).
+- Combos, reservas online, panel, galería con fotos reales, invitación.
+- **Horas de juego** (`hs-de-juego/`): página propia, botón en la barra del 3D (con ícono de reloj) y solapa en el panel. El botón de la barra tiene que seguir estando después de cada publicación desde el editor.
+
+## Cómo se trabaja acá
+- Este repo es **solo de este cliente**. Se trabaja solo lo que el cliente (o Ronaldo para él) pidió. Nada de pruebas ni ideas nuevas acá: eso va al chat máster y al repo `turnoxok/pruebas`.
+- Hablarle a Ronaldo simple, corto y con voseo. Nada técnico.
+- Antes de hacer algo, decir en una línea qué se entendió y qué no se va a tocar. Si algo no está claro, una sola pregunta. Nunca suponer.
+- Si se habla de "lo de otro chat" u "otro repo", preguntar cuál.
+- Decir que no cuando algo es riesgoso. Lo que anda no se toca.
+- Palabras fijas: **apagar** = no se ve pero queda guardado; **sacar/borrar** = se elimina; **probar** = aparte, sin publicar; **publicar** = en vivo.
+- Al terminar algo, actualizar esta hoja (sección "Estado") y avisarle a Ronaldo en una línea.
+
+## Dónde vive cada cosa (para Claude)
+- Se publica con GitHub Pages desde `main`, con dominio propio (archivo `CNAME`). Todo lo que se sube a `main` queda en vivo para el cliente.
+- `index.html` lo genera el editor: Ronaldo publica el 3D desde el admin de tuweeb → ficha del salón → editor → «Publicar en su web». **Eso reemplaza `index.html` entero.** Cualquier cambio hecho a mano en `index.html` se pierde en la próxima publicación (ya pasó: un botón de la barra se perdió así). Lo que tenga que quedar en la web va en el proyecto del editor o en archivos aparte (`tema.js`, páginas, `panel/`, `reservar/`), nunca solo a mano en `index.html`.
+- El editor del cliente es `editor.html` de este repo; su 3D guardado va adentro (`embedded-project-b64`).
+- Reservas y panel: usan la fábrica de tuweeb (`reservar/config.json` y `panel/config.json`, con `"cliente"`). Pagos, vencimientos y suspensión se manejan desde el admin de tuweeb (demo.tuweeb.com/admin).
+- El arreglo del contador de carga (piezas `bk-*` contadas y logo en `bk-*-logo`) llega a esta web la próxima vez que se publique el 3D desde el editor. Si después de publicar el contador se clava, avisar al máster.
+
+## Estado
+Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
+
+**Anda**
+- 2026-11-27 · Web en quokka.tuweeb.com, con el 3D publicado desde el editor.
+- 2026-11-27 · Combos con botones para elegir salón, cada uno con su diseño; Selva cambia fondo y colores.
+- 2026-11-27 · Horas de juego: página propia, botón con reloj en la barra (el editor ya lo deja al publicar) y solapa en el panel.
+- 2026-11-27 · Reservar más rápido: meses con nombre, volver arriba, aviso al subir comprobante.
+- 2026-11-27 · Panel · Mi web: muestra pagos, vencimientos, dominio, total acordado, pagado y lo que falta.
+- 2026-11-27 · Acceso de encargada: ve solo cumples confirmados, marca listo y anota.
+
+**A medias**
+- Galería: tiene fotos reales, pero son solo 3 y se repiten.
+- Contador de carga: el arreglo todavía no está en esta web; llega cuando se publique el 3D desde el editor.
+- Cartel de suspendido: el archivo `estado-web.js` está en el repo, pero ninguna página lo carga.
