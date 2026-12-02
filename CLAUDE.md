@@ -33,6 +33,7 @@ Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
 - 2026-11-27 · Horas de juego: página propia, botón con reloj en la barra (el editor ya lo deja al publicar) y solapa en el panel.
 - 2026-11-27 · Reservar más rápido: meses con nombre, volver arriba, aviso al subir comprobante.
 - 2026-11-27 · Panel · Mi web: muestra pagos, vencimientos, dominio, total acordado, pagado y lo que falta.
+- 2026-12-02 · Mi web muestra el presupuesto del admin (detalle por renglón, total y estado «Aprobado») y cada pago con su concepto.
 - 2026-11-27 · Acceso de encargada: ve solo cumples confirmados, marca listo y anota.
 
 **A medias**
