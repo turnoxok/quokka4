@@ -652,6 +652,22 @@ async function verComprobante(btn, p, n) {
     document.body.append(ov);
   } catch (e) { toast(e.message, 'err'); } finally { btn.disabled = false; btn.textContent = t; }
 }
+/* El presupuesto que cargó tuweeb en el admin: qué compró, qué incluye, cuánto sale cada parte y en qué estado está */
+const presVigente = ped => { const l = (ped && ped.presupuestos) || []; return l.filter(p => p.estado === 'Aceptado').pop() || l.filter(p => p.estado !== 'Rechazado').pop() || null; };
+function bloquePresupuesto(ped) {
+  const p = presVigente(ped); if (!p) return [];
+  const ch = { Aceptado: ['Aprobado ✓', 'confirmada'], Enviado: ['Para aprobar', 'pendiente'], Rechazado: ['Rechazado', 'cancelada'] }[p.estado] || [p.estado || 'Enviado', 'pendiente'];
+  const lineas = String(p.detalle || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(.*?)[:\s]+\$\s*([\d.]+)\s*$/);
+    return m ? h('div', { class: 'row', style: 'justify-content:space-between;gap:.8rem;margin:.25rem 0' }, h('span', null, m[1]), h('b', { style: 'white-space:nowrap' }, '$' + m[2]))
+      : h('p', { class: 'small', style: 'margin:.3rem 0;white-space:pre-wrap' }, l);
+  });
+  return [h('div', { class: 'card', style: 'margin:.6rem 0 .8rem' },
+    h('div', { class: 'bar' }, h('b', null, 'Tu presupuesto'), h('span', { class: 'chip ' + ch[1] }, ch[0])),
+    p.titulo ? h('p', { style: 'margin:.5rem 0 .3rem;font-weight:600' }, p.titulo) : null,
+    ...lineas,
+    p.monto > 0 ? h('div', { class: 'row', style: 'justify-content:space-between;border-top:1px solid rgba(255,255,255,.15);margin-top:.5rem;padding-top:.5rem' }, h('span', null, 'Total'), h('b', null, money(p.monto))) : null)];
+}
 /* Lo acordado en el admin (total de la venta) y lo cobrado: se muestra aunque la web no tenga productos cargados */
 function bloqueVenta(ped) {
   const v = ped.venta; if (!v || !(v.acordado > 0)) return [];
@@ -664,7 +680,7 @@ function bloquePagos(ped) {
   return ped.pagos.length ? [h('h3', { class: 'sec' }, 'Tus pagos'), h('div', { class: 'list' }, ped.pagos.slice().reverse().map(p => {
     const ch = { confirmado: ['Confirmado', 'confirmada'], revision: ['En revisión', 'pendiente'], rechazado: ['Rechazado', 'cancelada'] }[p.estado] || [p.estado, ''];
     const ver = Array.from({ length: p.archivos || 0 }, (_, i) => h('button', { class: 'btn sm line', type: 'button', onclick: ev => verComprobante(ev.currentTarget, p, i) }, p.archivos > 1 ? 'Ver comprobante ' + (i + 1) : 'Ver comprobante'));
-    return h('div', { class: 'item static', style: 'flex-wrap:wrap' }, h('div', { class: 'main' }, h('b', null, money(p.monto)), h('span', { class: 'muted small' }, PROD_INFO[p.k] ? PROD_INFO[p.k].t : p.k), p.nota && p.nota !== 'Cargado por tuweeb' ? h('span', { class: 'small' }, p.nota) : null, ver.length ? h('div', { style: 'display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem' }, ver) : null), h('span', { class: 'chip ' + ch[1] }, ch[0]));
+    return h('div', { class: 'item static', style: 'flex-wrap:wrap' }, h('div', { class: 'main' }, h('b', null, money(p.monto)), h('span', { class: 'muted small' }, (p.k === 'salon' && presVigente(ped) && presVigente(ped).titulo ? 'Tu web' : (PROD_INFO[p.k] ? PROD_INFO[p.k].t : p.k)) + (p.nota && p.nota !== 'Cargado por tuweeb' ? ' · ' + p.nota : '')), ver.length ? h('div', { style: 'display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem' }, ver) : null), h('span', { class: 'chip ' + ch[1] }, ch[0]));
   }))] : [];
 }
 function bloqueVenc(ped) {
@@ -675,7 +691,7 @@ function pantallaPedido(main, ped) {
   const items = ped.items.map(it => {
     const e = estadoItem(it), pct = it.total ? Math.min(100, Math.round(it.confirmado / it.total * 100)) : 0, pend = it.falta > 0;
     return h('div', { class: 'card', style: 'margin-bottom:.7rem' },
-      h('div', { class: 'bar' }, h('b', null, PROD_INFO[it.k].t), h('span', { class: 'chip ' + e[1] }, e[0])),
+      h('div', { class: 'bar' }, h('b', null, it.k === 'salon' && presVigente(ped) ? 'Pagos de tu web' : PROD_INFO[it.k].t), h('span', { class: 'chip ' + e[1] }, e[0])),
       h('div', { class: 'progress' }, h('i', { style: 'width:' + pct + '%' })),
       h('p', { class: 'small muted', style: 'margin:.4rem 0' }, `Pagaste ${money(it.confirmado)} de ${money(it.total)}` + (it.revision ? ` · en revisión ${money(it.revision)}` : '') + (it.modo === 'sena' && it.estado !== 'entregado' && it.confirmado < it.sena ? (it.sena >= it.total ? (it.cuota ? ` · entregas de ${money(it.cuota)}` : '') : ` · para arrancar: seña de ${money(it.sena)}` + (it.cuota ? ` en pagos de ${money(it.cuota)}` : '')) : '')),
       (it.k === 'dominio') && ped.dominio ? h('p', { class: 'small', style: 'margin:.2rem 0' }, 'Tu dominio: ', h('b', null, ped.dominio)) : null,
@@ -684,14 +700,14 @@ function pantallaPedido(main, ped) {
       pend && (!pagables.length || (pagables.length === 1 && pagables[0].k === it.k)) ? bloquePago(main, ped, it) : null);
   });
   const pagos = bloquePagos(ped);
-  main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Mi web')), avisoPersonalizada(ped),
+  main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Mi web')), avisoPersonalizada(ped), ...bloquePresupuesto(ped),
     h('p', { class: 'muted small', style: 'margin-bottom:.8rem' }, 'Acá ves lo que pediste y en qué está cada cosa. Se actualiza cuando confirmamos tus pagos.'),
     ...items, ...(pagables.length > 1 ? [bloquePago(main, ped, pagables)] : []),
     ...bloqueVenc(ped),
     ...pagos,
     ...(ped.dominio ? [h('p', { class: 'small', style: 'margin:.6rem 0' }, 'Tu dominio: ', h('b', null, ped.dominio))] : [dominioTarde(main, ped)]),
     notasPlanes(),
-    h('a', { class: 'btn line block', style: 'margin-top:1rem;text-align:center', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + WA_TUWEEB + '?text=' + encodeURIComponent('Hola! Tengo una consulta sobre mi demo (' + (TEMA.nombre || '') + ')') }, 'Escribirnos por WhatsApp'));
+    h('a', { class: 'btn line block', style: 'margin-top:1rem;text-align:center', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + WA_TUWEEB + '?text=' + encodeURIComponent('Hola! Tengo una consulta sobre mi web (' + (TEMA.nombre || '') + ')') }, 'Escribirnos por WhatsApp'));
 }
 /* Aviso en Mi web cuando el sitio fue personalizado a medida (se publica desde el editor): los cambios futuros se hacen con tuweeb */
 const avisoPersonalizada = ped => ped && ped.personalizada ? h('div', { class: 'card', style: 'margin:.6rem 0' }, h('b', null, 'Tu web es personalizada'), h('p', { class: 'small muted', style: 'margin:.3rem 0 0' }, 'Es una web hecha a tu medida. Para cambiarle algo (el 3D, textos, fotos), escribinos y lo hacemos nosotros: así no se rompe nada.')) : '';
@@ -699,13 +715,13 @@ async function vWebDemo(main) {
   cargando(main); let ped; try { ped = await fabrica('pedido', { id: TEMA.demoId }, true); } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, e.message), h('button', { class: 'btn soft', onclick: () => vWebDemo(main) }, 'Reintentar')); return; }
   if (ped.items.length) return pantallaPedido(main, ped);
   if (TEMA.cliente) return main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Mi web'), h('span', { class: 'chip confirmada' }, 'Activa')),
-    h('p', { class: 'muted small', style: 'margin:.4rem 0 .8rem' }, ped.pagos.length || (ped.venc || []).length ? 'Tu sitio está publicado y funcionando. Acá ves los pagos y vencimientos que cargó tuweeb.' : 'Tu sitio está publicado y funcionando. Acá van a aparecer tus pagos y vencimientos.'), avisoPersonalizada(ped),
+    h('p', { class: 'muted small', style: 'margin:.4rem 0 .8rem' }, ped.pagos.length || (ped.venc || []).length ? 'Tu sitio está publicado y funcionando. Acá ves los pagos y vencimientos que cargó tuweeb.' : 'Tu sitio está publicado y funcionando. Acá van a aparecer tus pagos y vencimientos.'), avisoPersonalizada(ped), ...bloquePresupuesto(ped),
     ...bloqueVenta(ped), ...bloqueVenc(ped), ...bloquePagos(ped), ...(ped.dominio ? [h('p', { class: 'small', style: 'margin:.6rem 0' }, 'Tu dominio: ', h('b', null, ped.dominio))] : []),
     h('a', { class: 'btn line block', style: 'margin-top:1rem;text-align:center', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + WA_TUWEEB + '?text=' + encodeURIComponent('Hola! Tengo una consulta sobre mi web.') }, 'Escribir a tuweeb'));
   main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Mi web')),
     h('p', { class: 'muted small', style: 'margin-bottom:.8rem' }, 'Elegí tu plan. Pagás por transferencia, subís el comprobante acá y seguís todo el proceso desde esta pantalla.'),
     ...pantallaElegir(main, ped),
-    h('a', { class: 'btn line block', style: 'margin-top:1rem;text-align:center', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + WA_TUWEEB + '?text=' + encodeURIComponent('Hola! Tengo una consulta sobre mi demo (' + (TEMA.nombre || '') + ')') }, 'Escribirnos por WhatsApp'));
+    h('a', { class: 'btn line block', style: 'margin-top:1rem;text-align:center', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + WA_TUWEEB + '?text=' + encodeURIComponent('Hola! Tengo una consulta sobre mi web (' + (TEMA.nombre || '') + ')') }, 'Escribirnos por WhatsApp'));
 }
 
 const cuandoJ = r => new Date(r).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
