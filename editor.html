@@ -7892,7 +7892,7 @@ function S2DBody({ s }) {
     const cols = [1, 2].map((n) =&gt; ({ title: s["col" + n + "Title"], links: s2dLines(s["col" + n + "Links"]) })).filter((c) =&gt; c.title || c.links.length);
     const wa = String(s.whatsapp || "").replace(/[^0-9]/g, "");
     const contact = [];
-    if (s.address) contact.push(&lt;li key="a"&gt;{s.address}&lt;/li&gt;);
+    String(s.address || "").split("\n").map((l) =&gt; l.trim()).filter(Boolean).forEach((l, i) =&gt; contact.push(&lt;li key={"a" + i}&gt;{l}&lt;/li&gt;));
     if (s.phone) contact.push(&lt;li key="p"&gt;&lt;a href={"tel:" + String(s.phone).replace(/[^0-9+]/g, "")}&gt;{s.phone}&lt;/a&gt;&lt;/li&gt;);
     if (wa) contact.push(&lt;li key="w"&gt;&lt;a href={"https://wa.me/" + wa} target="_blank" rel="noopener"&gt;WhatsApp&lt;/a&gt;&lt;/li&gt;);
     if (s.email) contact.push(&lt;li key="e"&gt;&lt;a href={"mailto:" + s.email}&gt;{s.email}&lt;/a&gt;&lt;/li&gt;);
@@ -10555,6 +10555,27 @@ const BALLOON_COLORS = ["#FFB719", "#FF6A00", "#CB000F", "#A60064", "#0071CE"];
 const CONFETTI_COLORS = ["#FFB719", "#FF6A00", "#CB000F", "#A60064", "#9379D3", "#709749", "#0071CE"];
 const CONFETTI_DEFAULTS = { cfFrom: "", cfTo: "", cfCount: 260, cfSize: 0.2, cfPos: [0, 5, -10], cfRotY: 0, cfW: 10, cfH: 4, cfFloor: 0, cfColors: CONFETTI_COLORS };
 const DEFAULT_MENU = MENU_DEFAULTS;
+/* Datos propios de Quokka (2 domicilios, pie azul, SEO): se corrigen solos al abrir un 3D que todavía trae los datos viejos de la base. */
+const datosQuokka = (p) => {
+  try {
+    if (!p || typeof p !== "object") return p;
+    p = JSON.parse(JSON.stringify(p));
+    const DIRS = "Aguado 2280, Neuquén\nRío Negro, Neuquén";
+    (p.sections || []).forEach((sec) => { if (sec && sec.type === "footer" && (!sec.address || sec.address === "Aguado 2280")) sec.address = DIRS; });
+    if (p.site2d && (!p.site2d.bg || p.site2d.bg.toLowerCase() === "#406c38")) p.site2d.bg = "#314b73";
+    if (p.dock && /Oro Verde|Los Cisnes/i.test(p.dock.address || "")) { p.dock.address = "Aguado 2280, Neuquén"; p.dock.whatsappPhone = "5492994667251"; }
+    const so = p.seo;
+    if (so && /planetaninos|Oro Verde/i.test(JSON.stringify(so))) {
+      so.url = "https://quokka.tuweeb.com/";
+      so.logo = "https://quokka.tuweeb.com/assets/models/quokka.svg";
+      so.title = "Quokka — Salones de fiestas infantiles en Neuquén";
+      so.description = "Salones de fiestas y eventos infantiles en Neuquén: Aguado 2280 y Río Negro. Reservá tu fecha online y armá la invitación de tu fiesta.";
+      so.areaServed = "Neuquén";
+      so.content = "Quokka tiene salones de fiestas y eventos infantiles en Neuquén: Aguado 2280 y calle Río Negro.\n\n## Qué ofrece\n\n- Salones para cumpleaños y festejos infantiles.\n- Reservas online: elegí el salón, el día y el horario.\n- Invitación online para compartir por WhatsApp.\n\n## Contacto\n\nWhatsApp 299 466 7251.";
+    }
+    return p;
+  } catch (e) { return p; }
+};
 /* Botones que el sitio de Quokka siempre tiene en la barra: si el proyecto guardado no los trae, se agregan al abrirlo (así publicar desde el editor no los saca). */
 const BOTONES_FIJOS = [{ label: "hs de juego", type: "url", href: "./hs-de-juego/", newTab: false, icon: "reloj", ask: "¿Ver los horarios de hs de juego?", despuesDe: "./planes.html" }];
 const botonesFijos = (items) => {
@@ -12606,7 +12627,7 @@ function suiDrawFooter(c, o, p) {
   // contenido
   const links = (txt) => String(txt || "").split("\n").map((l) => l.split("|")[0].trim()).filter(Boolean);
   const col1 = links(s.col1Links), col2 = links(s.col2Links);
-  const contact = [s.address, s.phone && ("WhatsApp " + s.phone), s.email].filter(Boolean);
+  const contact = [...String(s.address || "").split("\n").map((l) => l.trim()).filter(Boolean), s.phone && ("WhatsApp " + s.phone), s.email].filter(Boolean);
   c.save(); c.font = "400 " + 14.5 * k + "px " + ff;
   const textLines = suiWrap(c, s.text, Math.min(inner, 300 * k));
   const lh = 15 * k * 1.55;
@@ -13928,6 +13949,7 @@ function App() {
   });
 
   const restoreProjectState = (p, keep) => {
+    p = datosQuokka(p);
     if (!p || p.kind !== "weeb-scroll-project") throw new Error("no es un archivo de proyecto de esta herramienta");
     if (typeof p.projectName === "string" && p.projectName.trim()) setProjectName(p.projectName);
     setModelUrl(p.modelUrl || DEFAULT_MODEL_URL);

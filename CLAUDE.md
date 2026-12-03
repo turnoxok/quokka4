@@ -36,10 +36,11 @@ Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
 - 2026-12-02 · Mi web muestra el presupuesto del admin (detalle por renglón, total y estado «Aprobado») y cada pago con su concepto.
 - 2026-12-02 · Tercer salón **Quokka Park** (id S5ad0e1f39b): mismos combos y precios que Original, naranja en reservar, botón con su logo en planes. Caja separada por salón (con el total de los 3) y cuenta para transferir de cada salón en Ajustes.
 - 2026-12-02 · Editor actualizado al de demo (animaciones de personajes y todo lo nuevo), con su 3D de hoy adentro y el botón de hs de juego con reloj que se mantiene al publicar.
+- 2026-12-02 · Mapa propio con los 2 salones (Aguado 2280 y Río Negro), cada uno con logo, descripción y «Cómo llegar». Pie con las 2 direcciones y fondo azul #314b73 (el editor lo corrige solo al abrir el 3D). Park en naranja #F26624 en reservas, panel y planes (con fondo naranja al elegirlo).
 - 2026-11-27 · Acceso de encargada: ve solo cumples confirmados, marca listo y anota.
 
 **A medias**
-- 3D: el editor nuevo todavía no se publicó en la web; la web sigue con el 3D del 27/11. Dirección y WhatsApp del 3D son los de Planeta Niños: falta el dato real de Quokka.
+- 3D: el editor nuevo todavía no se publicó en la web; la web sigue con el 3D del 27/11. Falta el número de Río Negro y qué salón está en cada dirección (en el mapa hoy dice «Quokka Aguado» y «Quokka Río Negro» con el mismo logo).
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Contador de carga: el arreglo todavía no está en esta web; llega cuando se publique el 3D desde el editor.

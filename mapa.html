@@ -4,39 +4,63 @@
 <meta charset="UTF-8" />
 <script src="./tema.js?v=54"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Cómo llegar</title>
+<title>Cómo llegar · Quokka</title>
 <meta name="robots" content="noindex" />
-<meta name="theme-color" content="#1e3a19" />
+<meta name="theme-color" content="#314b73" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:var(--t-1e3a19,#1e3a19);--ac:var(--t-b1c74d,#b1c74d)}
+  :root{--bg:#314b73;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16)}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--bg);color:#fff;font-family:'Montserrat',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  .weeb-back{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:200;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font:600 .85rem 'Montserrat',system-ui,sans-serif;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  .weeb-back:active{transform:scale(.96)}
-  #mp{position:fixed;inset:0;width:100%;height:100%;border:0;background:#222}
-  .ab{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:200;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font:700 .9rem 'Montserrat',system-ui,sans-serif;text-decoration:none;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  .vacio{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:1rem;line-height:1.5}
+  html,body{min-height:100%;background:var(--bg);color:#fff;font-family:'Fredoka',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .weeb-back{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:200;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:600 .85rem 'Fredoka',system-ui,sans-serif;text-decoration:none;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .wrap{max-width:1100px;margin:0 auto;padding:calc(70px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+  h1{font-size:clamp(1.6rem,5vw,2.3rem);font-weight:700;text-align:center}
+  .sub{opacity:.8;text-align:center;margin:.3rem 0 1.4rem}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .sal{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+  .cab{display:flex;align-items:center;gap:14px;padding:16px 18px}
+  .logo{width:62px;height:62px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;border:3px solid var(--c)}
+  .logo img{width:78%;height:78%;object-fit:contain}
+  .cab h2{font-size:1.3rem;font-weight:700;line-height:1.1}
+  .dir{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;color:var(--c)}
+  .desc{padding:0 18px 14px;opacity:.9;line-height:1.45}
+  .mapa{position:relative;height:260px;background:#22344f}
+  .mapa iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .ir{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 18px 18px;height:46px;border-radius:999px;background:var(--c);color:#fff;font-weight:700;text-decoration:none}
+  .ir:active{transform:scale(.97)}
 </style>
 </head>
 <body>
 <a class="weeb-back" href="./">← Volver al sitio</a>
-<iframe id="mp" title="Mapa" loading="eager" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
-<a class="ab" id="ab" href="#" target="_blank" rel="noopener" hidden>Abrir en Google Maps</a>
-<div class="vacio" id="vacio">Todavía no está cargada la dirección del salón.</div>
+<div class="wrap">
+  <h1>Nuestros salones</h1>
+  <p class="sub">Elegí el que te quede más cerca</p>
+  <div class="grid" id="grid"></div>
+</div>
 <script>
+/* Los dos domicilios de Quokka. Para cambiar un dato, se edita acá. */
+var SALONES=[
+  {nombre:'Quokka Aguado',dir:'Aguado 2280',ciudad:'Neuquén',desc:'Nuestro salón de Aguado: juegos, pelotero y todo listo para tu fiesta.',logo:'./assets/models/quokka.svg',color:'#7b8fd6'},
+  {nombre:'Quokka Río Negro',dir:'Río Negro',ciudad:'Neuquén',desc:'Nuestro salón sobre calle Río Negro, con el mismo estilo Quokka.',logo:'./assets/models/quokka.svg',color:'#F26624'}
+];
 (function(){
-var emb=window.parent!==window;
-document.querySelector('.weeb-back').addEventListener('click',function(e){if(emb){e.preventDefault();parent.postMessage('weeb-cerrar',location.origin)}});
-var T=window.TEMA||{listo:Promise.resolve()};
-function pintar(){
-  var D=T.datosDemo&&T.datosDemo(),dir=D&&D.dir||(document.documentElement.getAttribute('data-dir')||''),mp=D&&D.maps||'';
-  var f=document.getElementById('mp'),ab=document.getElementById('ab');
-  if(!dir&&!mp){document.getElementById('vacio').style.display='flex';return}
-  if(dir){f.src='https://www.google.com/maps?q='+encodeURIComponent(dir)+'&hl=es&z=16&output=embed';f.hidden=false}
-  ab.href=mp||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dir));ab.hidden=false;
-  if(!dir)location.replace(ab.href);
-}
-window.__pintarMapa=pintar;Promise.race([Promise.resolve(T.listo),new Promise(function(r){setTimeout(r,4000)})]).then(pintar,pintar);
+  var emb=window.parent!==window;
+  document.querySelector('.weeb-back').addEventListener('click',function(e){if(emb){e.preventDefault();parent.postMessage('weeb-cerrar',location.origin)}});
+  var g=document.getElementById('grid');
+  function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+  SALONES.forEach(function(s){
+    var q=s.dir+', '+s.ciudad+', Argentina';
+    var card=el('article','sal');card.style.setProperty('--c',s.color);
+    var cab=el('div','cab'),lg=el('div','logo'),im=document.createElement('img');im.src=s.logo;im.alt=s.nombre;lg.appendChild(im);
+    var tx=el('div');tx.appendChild(el('h2',null,s.nombre));tx.appendChild(el('span','dir','📍 '+s.dir+', '+s.ciudad));
+    cab.appendChild(lg);cab.appendChild(tx);card.appendChild(cab);
+    card.appendChild(el('p','desc',s.desc));
+    var mp=el('div','mapa'),fr=document.createElement('iframe');fr.title='Mapa de '+s.nombre;fr.loading='lazy';fr.referrerPolicy='no-referrer-when-downgrade';
+    fr.src='https://www.google.com/maps?q='+encodeURIComponent(q)+'&hl=es&z=16&output=embed';mp.appendChild(fr);card.appendChild(mp);
+    var a=el('a','ir','Cómo llegar');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';card.appendChild(a);
+    g.appendChild(card);
+  });
 })();
 </script>
 </body>
