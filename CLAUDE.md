@@ -40,10 +40,12 @@ Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
 - 2026-12-02 · Animaciones de personajes (correr, bailar, saltar, saludar, sentado, escalera): archivos en `assets/anim/`, copiados de demo.
 - 2026-12-03 · Pantalla de carga: logo de Quokka en vez del de Planeta Niños (el editor lo cambia solo al abrir el 3D) y color propio para los números (Look → carga → «Números»). `tema.js` ya no pisa la carga con el logo en volumen cuando el 3D trae su propio dibujo.
 - 2026-12-03 · Cartel «Deslizá para descubrir»: se va al 3er deslizamiento y no vuelve (editor; llega al publicar el 3D). Mismo arreglo en demo.
+- 2026-12-03 · Domicilios: Original y Selva en Aguado 2280; Quokka Park en Río Negro 1145 (Neuquén). En el mapa, el pie y la descripción para Google; el editor corrige solo los datos viejos al abrir el 3D. En el mapa los dos usan el logo de Quokka.
+- 2026-12-03 · Combos (PC): la foto de cada bloque de «Conocé Quokka» se ve centrada y el título y la descripción ya no quedan afuera.
 - 2026-11-27 · Acceso de encargada: ve solo cumples confirmados, marca listo y anota.
 
 **A medias**
-- 3D: el editor nuevo todavía no se publicó en la web; la web sigue con el 3D del 27/11. Falta la dirección completa de Río Negro (Ronaldo la averigua; dejarlo así) y qué salón está en cada dirección (en el mapa hoy dice «Quokka Aguado» y «Quokka Río Negro» con el mismo logo).
+- 3D: el editor nuevo todavía no se publicó en la web; la web sigue con el 3D del 27/11.
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Contador de carga: el arreglo todavía no está en esta web; llega cuando se publique el 3D desde el editor.

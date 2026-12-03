@@ -120,7 +120,7 @@ window.__planes={clave:clave,cache:c,foto:T.listo.then(function(){return T.demo&
   .ops h2{font-family:'Baloo 2','Montserrat',system-ui,sans-serif;font-size:clamp(1.3rem,3.4vw,1.8rem);line-height:1.1;font-weight:800;flex:1 1 220px;margin:0}
   .ops a{text-decoration:none;font:700 .92rem 'Montserrat',system-ui,sans-serif;padding:12px 20px;border-radius:999px;background:var(--pc);color:var(--pt);white-space:nowrap}
   .stack{position:relative}
-  .sc{position:sticky;top:calc(84px + var(--i)*14px);display:grid;grid-template-columns:1.05fr 1fr;border-radius:26px;overflow:hidden;background:var(--sc,var(--t-2f5429,#2f5429));color:var(--sc-fg,inherit);border:1.5px solid rgba(235,235,239,.2);box-shadow:0 20px 44px -26px rgba(6,20,4,.9);margin-bottom:22px;height:340px}
+  .sc{position:sticky;top:calc(84px + var(--i)*14px);display:grid;grid-template-columns:1.05fr 1fr;border-radius:26px;overflow:hidden;background:var(--sc,var(--t-2f5429,#2f5429));color:var(--sc-fg,inherit);border:1.5px solid rgba(235,235,239,.2);box-shadow:0 20px 44px -26px rgba(6,20,4,.9);margin-bottom:22px;height:340px;grid-template-rows:minmax(0,1fr)}   /* la foto no estira la tarjeta: se ve centrada y el texto entra */
   .sc:nth-child(4n+1){--sc:var(--sc1);--sct:var(--sc1-t)}.sc:nth-child(4n+2){--sc:var(--sc2);--sct:var(--sc2-t)}.sc:nth-child(4n+3){--sc:var(--sc3);--sct:var(--sc3-t)}.sc:nth-child(4n+4){--sc:var(--sc4);--sct:var(--sc4-t)}
   .sc img{width:100%;height:100%;object-fit:cover;display:block}
   .sc .tx{padding:24px 24px 26px;display:flex;flex-direction:column;justify-content:center;gap:8px}
