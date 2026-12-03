@@ -1451,20 +1451,18 @@ function useMobileSnap() {
 /* Las flechas de "scroll" del inicio se apagan después de unos 4 gestos de scroll (ráfagas separadas por una pausa). */
 (function () {
   /* Cartel de scroll: "Deslizá para descubrir" → al 1er gesto "Seguí deslizando" → al 3er gesto se va.
-     Si después la persona se queda quieta 3 segundos (y no llegó al final), vuelve con "Seguí bajando" hasta que se mueva de nuevo. */
-  let n = 0, last = 0, y0 = window.scrollY || 0, tQuieto = 0;
+     Una vez que se fue, no vuelve. */
+  /* Se cuentan gestos de verdad (cada deslizada del dedo, cada tanda de rueda o tecla), no eventos de scroll: con el
+     desplazamiento suave varias deslizadas seguidas se juntaban en una sola y el cartel no se iba. Al 3er gesto se va para siempre. */
+  let n = 0, last = 0, ty = null;
   const toque = typeof IS_TOUCH_DEVICE !== "undefined" ? IS_TOUCH_DEVICE : ("ontouchstart" in window);
   const txt = (t) =&gt; { const el = document.querySelector(".scroll-hint .sh-txt"); if (el) el.textContent = t; };
   const ocultar = () =&gt; document.body.classList.add("app-root--hint-off");
-  const mostrar = () =&gt; document.body.classList.remove("app-root--hint-off");
-  window.addEventListener("scroll", () =&gt; {
-    const y = window.scrollY; if (y0 === null) y0 = y; if (Math.abs(y - y0) &lt; 4) return;
-    const t = Date.now();
-    if (t - last &gt; 450) { n++; if (n === 1) { txt(toque ? "Seguí deslizando" : "Seguí scrolleando"); document.body.classList.add("wb-cue"); } if (n &gt;= 3) ocultar(); }
-    last = t; y0 = y;
-    clearTimeout(tQuieto);
-    if (n &gt;= 3) tQuieto = setTimeout(() =&gt; { const fin = window.scrollY + window.innerHeight &gt; document.documentElement.scrollHeight - window.innerHeight * 0.6; if (fin) return; txt("Seguí bajando"); mostrar(); }, 3000);
-  }, { passive: true });
+  const gesto = () =&gt; { if (n &gt;= 3) return; n++; if (n === 1) { txt(toque ? "Seguí deslizando" : "Seguí scrolleando"); document.body.classList.add("wb-cue"); } if (n &gt;= 3) ocultar(); };
+  window.addEventListener("touchstart", (e) =&gt; { ty = e.touches &amp;&amp; e.touches[0] ? e.touches[0].clientY : null; }, { passive: true, capture: true });
+  window.addEventListener("touchend", (e) =&gt; { const t = e.changedTouches &amp;&amp; e.changedTouches[0]; if (ty != null &amp;&amp; t &amp;&amp; Math.abs(t.clientY - ty) &gt; 30) gesto(); ty = null; }, { passive: true, capture: true });
+  window.addEventListener("wheel", (e) =&gt; { const t = Date.now(); if (Math.abs(e.deltaY) &gt; 2 &amp;&amp; t - last &gt; 450) gesto(); if (Math.abs(e.deltaY) &gt; 2) last = t; }, { passive: true, capture: true });
+  window.addEventListener("keydown", (e) =&gt; { if (/^(ArrowDown|ArrowUp|PageDown|PageUp| |Spacebar)$/.test(e.key)) gesto(); }, { capture: true });
   /* el indicador de scroll aparece cuando suena la música; si no hay música (o nadie la toca), igual aparece a los pocos segundos de terminar la carga */
   const mirar = () =&gt; { if (document.querySelector(".ldr")) { setTimeout(mirar, 500); return; } let conMusica = false; try { conMusica = !!(MUSIC.enabled &amp;&amp; MUSIC.url); } catch (e) {} setTimeout(() =&gt; document.body.classList.add("wb-cue"), conMusica ? 7000 : 1500); };
   setTimeout(mirar, 800);
