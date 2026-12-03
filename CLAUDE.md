@@ -34,7 +34,7 @@ Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
 - 2026-11-27 · Reservar más rápido: meses con nombre, volver arriba, aviso al subir comprobante.
 - 2026-11-27 · Panel · Mi web: muestra pagos, vencimientos, dominio, total acordado, pagado y lo que falta.
 - 2026-12-02 · Mi web muestra el presupuesto del admin (detalle por renglón, total y estado «Aprobado») y cada pago con su concepto.
-- 2026-12-02 · Tercer salón **Quokka Park** (id S5ad0e1f39b): mismos combos y precios que Original, naranja en reservar, botón con su logo en planes. Caja separada por salón (con el total de los 3) y cuenta para transferir de cada salón en Ajustes.
+- 2026-12-02 · Tercer salón **Quokka Park** (id S5ad0e1f39b): mismos combos y precios que Original, naranja en reservar, botón armado con la ronda de osos y su logo sobre fondo #78a3cf en planes (assets/marca/boton-park2.webp). Caja separada por salón (con el total de los 3) y cuenta para transferir de cada salón en Ajustes.
 - 2026-12-02 · Editor actualizado al de demo (animaciones de personajes y todo lo nuevo), con su 3D de hoy adentro y el botón de hs de juego con reloj que se mantiene al publicar.
 - 2026-12-02 · Mapa propio con los 2 salones (Aguado 2280 y Río Negro), cada uno con logo, descripción y «Cómo llegar». Pie con las 2 direcciones y fondo azul #314b73 (el editor lo corrige solo al abrir el 3D). Park en naranja #F26624 en reservas, panel y planes (con fondo naranja al elegirlo).
 - 2026-12-02 · Animaciones de personajes (correr, bailar, saltar, saludar, sentado, escalera): archivos en `assets/anim/`, copiados de demo.
