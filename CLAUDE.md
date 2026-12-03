@@ -35,9 +35,11 @@ Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
 - 2026-11-27 · Panel · Mi web: muestra pagos, vencimientos, dominio, total acordado, pagado y lo que falta.
 - 2026-12-02 · Mi web muestra el presupuesto del admin (detalle por renglón, total y estado «Aprobado») y cada pago con su concepto.
 - 2026-12-02 · Tercer salón **Quokka Park** (id S5ad0e1f39b): mismos combos y precios que Original, naranja en reservar, botón con su logo en planes. Caja separada por salón (con el total de los 3) y cuenta para transferir de cada salón en Ajustes.
+- 2026-12-02 · Editor actualizado al de demo (animaciones de personajes y todo lo nuevo), con su 3D de hoy adentro y el botón de hs de juego con reloj que se mantiene al publicar.
 - 2026-11-27 · Acceso de encargada: ve solo cumples confirmados, marca listo y anota.
 
 **A medias**
+- 3D: el editor nuevo todavía no se publicó en la web; la web sigue con el 3D del 27/11. Dirección y WhatsApp del 3D son los de Planeta Niños: falta el dato real de Quokka.
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Contador de carga: el arreglo todavía no está en esta web; llega cuando se publique el 3D desde el editor.
