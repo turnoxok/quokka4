@@ -163,7 +163,11 @@ function asisCombos() {
   const plan = p => { const r = regaloDe(p), nor = /Precio normal (\$[\d.]*\d)/.exec(p.descripcion || ''), sel = A.plan && A.plan.id === p.id;
     return h('label', { class: 'cmb cmbd' + (sel ? ' on' : '') },
       h('input', { type: 'radio', name: 'combo', value: p.id, checked: sel, onchange: () => { A.plan = p; A.adic = A.adic.filter(a => !regaloTiene(p, a)); asisCombos(); } }),
+<<<<<<< Updated upstream
       h('div', null, h('b', null, nomPlan(p)), p.ninos > 0 || p.adultos > 0 ? h('span', { class: 'mn' }, [p.ninos > 0 && p.ninos + ' niños', p.adultos > 0 && p.adultos + ' adultos'].filter(Boolean).join(' + ')) : '',
+=======
+      h('div', null, h('b', null, nomPlan(p)), (p.ninos > 0 || p.adultos > 0) && !/niñ/i.test(p.descripcion || '') ? h('span', { class: 'mn' }, [p.ninos > 0 && p.ninos + ' niños', p.adultos > 0 && p.adultos + ' adultos'].filter(Boolean).join(' + ')) : '',
+>>>>>>> Stashed changes
         p.descripcion ? h('span', { class: 'muted small ds' }, p.descripcion) : '', r ? h('span', { class: 'rg' }, '🎁 Regalo: ' + r) : ''),
       h('div', { class: 'p' }, h('small', null, 'desde'), nor ? h('s', null, nor[1]) : '', money(desdeP(p))));
   };
@@ -250,7 +254,7 @@ function formulario(error) {
     goBtn.textContent = !c ? 'Elegí un plan' : sn > 0 ? (tot != null ? 'Reservar y pagar todo' : 'Reservar y pagar la seña') : 'Confirmar reserva';
   };
   payBox.append(h('span', { class: 'muted small lbl', style: 'font-weight:600' }), ...metodos.map(([v, t, d], i) => h('label', null, h('input', { type: 'radio', name: 'metodo', value: v, checked: i === 0 }), h('div', null, h('b', null, t), h('div', { class: 'muted small' }, d)))));
-  const planBox = tieneP ? h('div', { class: 'pay', id: 'planes' }, h('span', { class: 'muted small', style: 'font-weight:600' }, pre ? 'Tu combo' : 'Elegí tu plan'), planes.map(p => h('label', null, h('input', { type: 'radio', name: 'plan', value: p.id, checked: S.plan && S.plan.id === p.id, onchange: () => { S.plan = p; act(); } }), h('div', null, h('b', null, p.nombre + ' · ' + money(p.precio)), p.descripcion ? h('div', { class: 'muted small' }, p.descripcion) : ''))), pre ? h('button', { type: 'button', class: 'link', onclick: () => { if (S.asis) return asisCombo(); soltarPre(); S.plan = null; formulario(); } }, S.asis ? 'Cambiar combo' : 'Ver otros combos de este horario') : '') : '';
+  const planBox = tieneP ? h('div', { class: 'pay', id: 'planes' }, h('span', { class: 'muted small', style: 'font-weight:600' }, pre ? 'Tu combo' : 'Elegí tu plan'), planes.map(p => h('label', null, h('input', { type: 'radio', name: 'plan', value: p.id, checked: S.plan && S.plan.id === p.id, onchange: () => { S.plan = p; act(); } }), h('div', null, h('b', null, p.nombre + ' · ' + money(p.precio)), p.descripcion ? h('div', { class: 'muted small' }, p.descripcion) : ''))), pre ? h('button', { type: 'button', class: 'link', onclick: () => { if (S.asis) { S.pre = null; return asisCombos(); } soltarPre(); S.plan = null; formulario(); } }, S.asis ? 'Cambiar combo' : 'Ver otros combos de este horario') : '') : '';
   const f = h('form', { onsubmit: ev => { ev.preventDefault(); if (tieneP && !S.plan) { const pb = $('#planes'); pb.classList.add('shake'); pb.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } enviar(f); } },
     planBox, modoBox,
     inicios(s).length ? h('label', { class: 'field' }, h('span', null, 'Hora de inicio de la fiesta'), h('select', { name: 'horaInicio', required: true, value: S.asis ? A.hora : '' }, h('option', { value: '' }, 'Elegí la hora'), inicios(s).map(x => h('option', { value: x }, x + ' hs')))) : '',
