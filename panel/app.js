@@ -122,6 +122,7 @@ const datos = form => { const o = {}; new FormData(form).forEach((v, k) => { o[k
 async function appDelSalon() {
   try {
     if (!window.TEMA) return; await (TEMA.listo || 0);
+    if (TEMA.cliente) return;   /* web propia: usa su manifest.webmanifest de verdad (Quokka); armado acá, el celular lo instala como acceso directo con el logo de Chrome */
     const nom = String(TEMA.nombre || (S.pub && S.pub.nombre) || '').trim(), src = TEMA.logo; if (!nom || !src) return;
     const img = await new Promise((ok, mal) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = mal; i.src = src; });
     const icono = n => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, n, n);
