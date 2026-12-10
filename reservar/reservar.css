@@ -135,3 +135,8 @@ h2.asT{font-size:1.45rem;line-height:1.2;margin:1rem 0 .4rem;letter-spacing:0;te
 .salon b{font-size:1.05rem;line-height:1.2;border-left:5px solid var(--sc);padding-left:.6rem}
 .salchip{display:inline-block;margin:.7rem 0 0 .5rem;padding:.35rem .8rem;border-radius:999px;font-weight:700;font-size:.8rem;background:var(--sc);color:#fff;vertical-align:middle}
 .asteps.a7 span{font-size:.54rem;letter-spacing:.03em}
+/* combo con descripción (paso 2) */
+.cmbd .ds{line-height:1.4;margin-top:2px}
+.cmbd .p small{font-weight:500;font-size:.7rem;color:var(--mute)}
+.asis .precombo{margin:.8rem 0 .6rem}
+.asis .precombo .link{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:.82rem;cursor:pointer}
