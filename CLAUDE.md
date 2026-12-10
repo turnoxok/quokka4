@@ -52,6 +52,9 @@ Revisado el 2026-12-10.
 
 - 2026-12-10 · Reservas nuevas (`reservar/`, motor del molde de demo con `"asistente": true`, ordenado como pidió Ronaldo): 1 Salón (Original, Selva o Park, con su botón y su color) → 2 Combo (con su descripción y precio «desde») → 3 Tu fiesta (fecha del cumple, nombre y edad) → 4 Día (precio de ese combo) → 5 Horario → 6 Resumen. Sin paso de invitados: el combo ya dice cuántos incluye y los extra se cobran aparte. Desde Combos («Reservar este combo», `?plan=…&salon=…`) entra con salón y combo ya elegidos y arranca en «Tu fiesta». Hora de inicio fija. El pago total con descuento y los invitados extra aparecen porque están cargados en el panel (Ronaldo los quiere así).
 
+- 2026-12-10 · Panel · Nueva reserva (desde Reservas y desde Disponibilidad → Reservar): pide lo mismo que la página de reservas. Turnos con el nombre y el color de su salón, solo los combos de ese salón con su descripción, nombre y edad del niño/a e invitados extra ($ por extra del panel). Total y seña se arman solos (combo + extras) y se pueden corregir. «Cantidad de invitados» solo aparece si el combo no dice cuántos incluye. La caja la toma del salón del turno.
+- 2026-12-10 · Panel · Ajustes: se sacó «Color principal» (no hacía nada). Arreglado el error «Cannot read properties of undefined (reading 'catch')» al cancelar «Instalar como app».
+
 **A medias**
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
