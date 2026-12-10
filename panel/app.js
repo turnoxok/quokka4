@@ -33,19 +33,63 @@ const svg = d => { const w = document.createElement('span'); w.innerHTML = `<svg
 const IC = { agenda: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>', reservas: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', caja: '<rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/>', turnos: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' };
 
 /* ───── estado y API ───── */
-const S = { cfg: null, pub: null, token: localStorage.getItem('weeb_token') || '', user: null, view: 'agenda', mes: mesDe(hoy()), reFiltro: 'prox', reQ: '', cajaMes: mesDe(hoy()), salones: [], turnos: [], instalar: null };
+const S = { cfg: null, pub: null, token: localStorage.getItem('weeb_token') || '', user: null, view: 'inicio', mes: mesDe(hoy()), reFiltro: 'prox', reQ: '', cajaMes: mesDe(hoy()), salones: [], turnos: [], instalar: null };
 const $app = () => $('#app');
+/* el aviso de "se puede instalar" llega apenas abre la página: se escucha desde el arranque para no perderlo */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.instalar = e; try { pintarInstalar(); if (S.user && !sheetEl && S.view === 'ajustes') render(); } catch (x) {} });
 
-async function fetchSeguro(url, opts) { if (window.TEMA && TEMA.demoId && !TEMA.cliente) { if (!window.DEMO_BACKEND) throw new Error('No se pudo iniciar la demo. Recargá la página.'); return DEMO_BACKEND.fetch(url, opts); } const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000); try { return await fetch(url, { ...(opts || {}), signal: ctl.signal }); } catch (e) { throw new Error(e && e.name === 'AbortError' ? 'Está tardando demasiado. Probá de nuevo en un momento.' : 'No hay conexión. Revisá tu internet y probá de nuevo.'); } finally { clearTimeout(tm); } }
-async function llamar(action, data, publico) {
+async function fetchSeguro(url, opts) { if (window.TEMA && TEMA.demoId && !TEMA.cliente) { if (!window.DEMO_BACKEND) throw new Error('No se pudo iniciar la web. Recargá la página.'); return DEMO_BACKEND.fetch(url, opts); } const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000); try { return await fetch(url, { ...(opts || {}), signal: ctl.signal }); } catch (e) { throw new Error(e && e.name === 'AbortError' ? 'Está tardando demasiado. Probá de nuevo en un momento.' : 'No hay conexión. Revisá tu internet y probá de nuevo.'); } finally { clearTimeout(tm); } }
+const esDemo = () => !!(window.TEMA && TEMA.demoId && !TEMA.cliente);
+/* En una demo el panel es un vistazo: si la sesión guardada ya no vale, entra de nuevo sola con la clave inicial (sin avisos). */
+async function demoReentrar() {
+  const em = (TEMA.demo && TEMA.demo.email) || localStorage.getItem('weeb_email_' + TEMA.demoId) || (S.user && S.user.email) || '';
+  if (!em) throw new Error('sin mail');
+  const r = await llamar('login', { email: em, clave: 'demo1234' }, false, true);
+  S.token = r.token; S.user = r; localStorage.setItem('weeb_token', r.token); try { localStorage.setItem('pc-user', JSON.stringify(r)); } catch (e) {}
+}
+async function llamar(action, data, publico, reintento) {
   const get = publico === 'get';
   const url = S.cfg.api + (get ? '?' + new URLSearchParams({ action, ...(S.cfg.cliente ? { cl: S.cfg.cliente } : {}), ...(data || {}) }) : '');
   const r = await fetchSeguro(url, get ? {} : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...(S.cfg.cliente ? { cl: S.cfg.cliente } : {}), ...(data || {}) }) });
   let j; try { j = await r.json(); } catch (e) { throw new Error('No hay conexión con el servidor. Probá de nuevo.'); }
-  if (!j.ok) { if (j.error === 'NO_AUTORIZADO' && S.token) { salir(true); } const e = new Error(j.mensaje || j.error); e.codigo = j.error; throw e; }
+  if (!j.ok) {
+    if (j.error === 'NO_AUTORIZADO' && S.token && esDemo() && !reintento && action !== 'login') { try { await demoReentrar(); return await llamar(action, data, publico, true); } catch (e) {} }
+    if (j.error === 'NO_AUTORIZADO' && S.token) { salir(true); } const e = new Error(j.mensaje || j.error); e.codigo = j.error; throw e;
+  }
   return j.data;
 }
-const api = (a, d) => llamar(a, d);
+/* ───── Panel rápido: lo que ya se vio se muestra al instante y se actualiza solo por atrás ─────
+   Las lecturas (listas, planes, ajustes…) se guardan en este dispositivo. Al abrir una sección se muestra lo guardado enseguida
+   y en paralelo se pide al servidor; si cambió algo, la pantalla se actualiza sola. Lo que se guarda o borra va siempre al servidor. */
+const LEE = /^admin\.(salones|turnos|bloqueos|planes|config|contenido|reservas|movimientos|servicio|usuarios|web|presupuesto)$/;
+const PC = { m: null, t: 0 };
+const pcKey = () => 'pc:' + ((S.cfg && S.cfg.cliente) || '') + ':' + ((S.user && S.user.email) || localStorage.getItem('weeb_email') || '');
+function pcMapa() { if (PC.m && PC.k === pcKey()) return PC.m; PC.k = pcKey(); try { PC.m = JSON.parse(localStorage.getItem(PC.k) || '{}') || {}; } catch (e) { PC.m = {}; } return PC.m; }
+function pcGuardar() { clearTimeout(PC.t); PC.t = setTimeout(() => { try { localStorage.setItem(PC.k, JSON.stringify(PC.m)); } catch (e) { try { localStorage.removeItem(PC.k); } catch (x) {} } }, 300); }
+function pcBorrarTodo() { try { Object.keys(localStorage).filter(k => k.indexOf('pc:') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} PC.m = null; }
+let pcRefrescoT = 0;
+function pcPedirRefresco() { clearTimeout(pcRefrescoT); pcRefrescoT = setTimeout(() => { if (!sheetEl && S.user && document.visibilityState === 'visible') refrescar(); }, 250); }
+function pcFresco(k, a, d) {
+  const m = pcMapa(), e = m[k];
+  if (e && e.cargando) return;
+  if (e) e.cargando = true;
+  return llamar(a, d).then(v => { const viejo = e ? JSON.stringify(e.v) : null, nuevo = JSON.stringify(v); m[k] = { v, t: Date.now() }; pcGuardar(); if (viejo !== null && viejo !== nuevo) pcPedirRefresco(); return v; }, er => { if (e) e.cargando = false; throw er; });
+}
+/* después de guardar o borrar: todo lo guardado se marca "a revisar" (se sigue mostrando, pero se vuelve a pedir) */
+function pcViejo() { const m = pcMapa(); Object.values(m).forEach(e => { e.t = 0; e.cargando = false; }); }
+async function api(a, d) {
+  if (!LEE.test(a)) {
+    const r = await llamar(a, d);
+    const m = pcMapa(), kc = 'admin.contenido|{}';
+    if (a === 'admin.borrarContenido' && m[kc]) m[kc].v = m[kc].v.filter(x => x.id !== (d && d.id));   // se ve borrado al instante
+    if (a === 'admin.guardarContenido' && m[kc] && r && r.id) { const i = m[kc].v.findIndex(x => x.id === r.id); if (i >= 0) m[kc].v[i] = r; else m[kc].v.push(r); }
+    if (a !== 'admin.ping') { pcViejo(); pcGuardar(); }
+    return r;
+  }
+  const k = a + '|' + JSON.stringify(d || {}), e = pcMapa()[k];
+  if (e && e.v !== undefined) { if (Date.now() - e.t > 4000) pcFresco(k, a, d).catch(() => {}); return JSON.parse(JSON.stringify(e.v)); }
+  return pcFresco(k, a, d);
+}
 
 function toast(msg, tipo) { const t = h('div', { class: 'toast ' + (tipo || '') }, msg); document.body.append(t); setTimeout(() => t.remove(), 3200); }
 async function accion(btn, fn) {
@@ -74,13 +118,40 @@ const inp = (name, p) => h('input', { name, ...p });
 const datos = form => { const o = {}; new FormData(form).forEach((v, k) => { o[k] = v; }); form.querySelectorAll('input[type=checkbox]').forEach(c => { o[c.name] = c.checked; }); return o; };
 
 /* ───── arranque ───── */
+/* ───── Panel instalable como app con el logo y el nombre del salón (sin archivos aparte: el manifiesto se arma acá con su marca) ───── */
+async function appDelSalon() {
+  try {
+    if (!window.TEMA) return; await (TEMA.listo || 0);
+    const nom = String(TEMA.nombre || (S.pub && S.pub.nombre) || '').trim(), src = TEMA.logo; if (!nom || !src) return;
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+    const icono = n => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, n, n);
+      const k = Math.min(n * 0.78 / img.width, n * 0.78 / img.height), w = img.width * k, hh = img.height * k; x.drawImage(img, (n - w) / 2, (n - hh) / 2, w, hh); return c.toDataURL('image/png'); };
+    const i192 = icono(192), i512 = icono(512), color = '#' + String(TEMA.color || '406c38').replace('#', '');
+    const dir = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, ''), arr = dir + ((TEMA.demoId && !TEMA.cliente) ? '?d=' + encodeURIComponent(TEMA.demoId) : '');
+    const man = { name: 'Panel ' + nom, short_name: nom.length > 12 ? nom.split(/\s+/)[0].slice(0, 12) : nom, start_url: arr, scope: dir, display: 'standalone', background_color: '#ffffff', theme_color: color,
+      icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' }] };
+    const pon = (sel, crear, attr, v) => { let el = document.querySelector(sel); if (!el) { el = document.createElement(crear[0]); Object.assign(el, crear[1]); document.head.appendChild(el); } el.setAttribute(attr, v); };
+    pon('link[rel=manifest]', ['link', { rel: 'manifest' }], 'href', URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' })));
+    pon('link[rel=apple-touch-icon]', ['link', { rel: 'apple-touch-icon' }], 'href', i192);
+    pon('link[rel=icon]', ['link', { rel: 'icon' }], 'href', i192);
+    pon('meta[name=theme-color]', ['meta', { name: 'theme-color' }], 'content', color);
+    pon('meta[name=apple-mobile-web-app-title]', ['meta', { name: 'apple-mobile-web-app-title' }], 'content', nom);
+  } catch (e) {}
+}
 async function iniciar() {
   S.cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
-  try { S.pub = await llamar('config', {}, 'get'); if (window.TEMA && TEMA.nombre) S.pub.nombre = TEMA.nombre; } catch (e) { S.pub = { nombre: 'Panel', colorPrincipal: '#8149bd', salones: [] }; }
-  marca();
+  const pubFresca = llamar('config', {}, 'get').then(p => { if (window.TEMA && TEMA.nombre) p.nombre = TEMA.nombre; try { localStorage.setItem('pc-pub:' + (S.cfg.cliente || ''), JSON.stringify(p)); } catch (e) {} return p; });
+  let pubG = null; try { pubG = JSON.parse(localStorage.getItem('pc-pub:' + (S.cfg.cliente || '')) || 'null'); } catch (e) {}
+  if (pubG) { S.pub = pubG; pubFresca.then(p => { S.pub = p; marca(); }).catch(() => {}); }   /* se abre con lo guardado y se actualiza por atrás */
+  else { try { S.pub = await pubFresca; } catch (e) { S.pub = { nombre: 'Panel', colorPrincipal: '#8149bd', salones: [] }; } }
+  marca(); appDelSalon();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.instalar = e; if (S.user && !sheetEl && S.view === 'ajustes') render(); });
-  if (S.token) { try { S.user = await api('admin.ping'); } catch (e) { S.token = ''; } }
+  if (S.token) {
+    let ug = null; try { ug = JSON.parse(localStorage.getItem('pc-user') || 'null'); } catch (e) {}
+    const ping = api('admin.ping').then(u => { S.user = u; try { localStorage.setItem('pc-user', JSON.stringify(u)); } catch (e) {} return u; });
+    if (ug && ug.email) { S.user = ug; ping.catch(() => {}); }   /* entra al instante; si la sesión venció, el servidor lo avisa y vuelve al ingreso */
+    else { try { await ping; } catch (e) { S.token = ''; } }
+  }
   /* En una demo no se pide mail ni clave: se entra directo (si la clave inicial fue cambiada, o se tocó Salir, aparece la pantalla de ingreso). */
   if (!S.user && window.TEMA && TEMA.demoId && !TEMA.cliente && !sessionStorage.getItem('weeb_salio')) {
     try {
@@ -98,7 +169,7 @@ function firma() { return h('div', { class: 'firma' }, 'Hecho con ', h('a', { hr
 function logo(alto) { return h('img', { src: (window.TEMA && TEMA.logo) || S.pub.logoUrl || 'weeb-logo.svg', alt: S.pub.nombre || 'tuweeb', style: 'max-height:' + alto + 'px', onerror: ev => { if (!ev.target.dataset.f) { ev.target.dataset.f = 1; ev.target.src = 'weeb-logo.svg'; } } }); }
 
 const volverBtn = () => h('button', { class: 'weeb-back', onclick: () => { if (window.parent !== window) parent.postMessage('weeb-cerrar', location.origin); else location.href = '../'; } }, '← Volver al sitio');
-async function iniciarSesion(r, email) { S.token = r.token; S.user = r; localStorage.setItem('weeb_token', r.token); localStorage.setItem('weeb_email', email); try { localStorage.setItem('weeb_email_' + ((window.TEMA && TEMA.demoId) || ''), email); } catch (e) {} await entrar(); }
+async function iniciarSesion(r, email) { S.token = r.token; S.user = r; try { localStorage.setItem('pc-user', JSON.stringify(r)); } catch (e) {} localStorage.setItem('weeb_token', r.token); localStorage.setItem('weeb_email', email); try { localStorage.setItem('weeb_email_' + ((window.TEMA && TEMA.demoId) || ''), email); } catch (e) {} await entrar(); }
 /** Usuario creado sin clave: la elige él mismo la primera vez (solo funciona mientras no tenga una). */
 function pantallaPrimeraClave(email) {
   const f = h('form', { onsubmit: ev => { ev.preventDefault(); const d = datos(f); if (d.clave.length < 8) return toast('La clave tiene que tener al menos 8 caracteres', 'err'); if (d.clave !== d.repetir) return toast('Las dos claves no coinciden', 'err'); accion($('button', f), async () => { const r = await llamar('primeraClave', { email, clave: d.clave }, true); toast('Clave guardada', 'ok'); await iniciarSesion(r, email); }); } },
@@ -124,15 +195,27 @@ function pantallaOlvide(email0) {
 }
 function pantallaLogin() {
   const f = h('form', { onsubmit: ev => { ev.preventDefault(); const d = datos(f), b = $('button', f); accion(b, async () => { let r; try { r = await llamar('login', { email: d.email, clave: d.clave }); } catch (e) { if (e.codigo === 'CLAVE_PENDIENTE') return pantallaPrimeraClave(d.email); throw e; } await iniciarSesion(r, d.email); }); } },
-    campo('Mail', inp('email', { type: 'email', required: true, autocomplete: 'username', value: localStorage.getItem('weeb_email_' + ((window.TEMA && TEMA.demoId) || '')) || (window.TEMA && TEMA.demo && TEMA.demo.email) || localStorage.getItem('weeb_email') || '' })),
-    campo('Clave', inp('clave', { type: 'password', required: true, autocomplete: 'current-password', value: (window.TEMA && TEMA.demoId) ? 'demo1234' : '' })), h('button', { class: 'btn block' }, 'Entrar'));
-  $app().replaceChildren(h('div', { class: 'login' }, logo(64), h('h1', null, S.pub.nombre || 'Panel'), h('p', { class: 'sub' }, (window.TEMA && TEMA.demoId) ? 'Es una demo: lo que cargues queda guardado en este dispositivo. Clave inicial: demo1234 (la podés cambiar en Seguridad).' : 'Entrá para gestionar tus reservas.'), f, h('button', { type: 'button', class: 'link', onclick: () => pantallaOlvide(datos(f).email) }, '¿Olvidaste tu clave?'), volverBtn(), firma()));
+    campo('Mail', inp('email', { type: 'email', required: true, autocomplete: 'username', value: (window.TEMA && TEMA.cliente) ? (localStorage.getItem('weeb_email') || '') : (localStorage.getItem('weeb_email_' + ((window.TEMA && TEMA.demoId) || '')) || (window.TEMA && TEMA.demo && TEMA.demo.email) || localStorage.getItem('weeb_email') || '') })),
+    campo('Clave', inp('clave', { type: 'password', required: true, autocomplete: 'current-password', value: (window.TEMA && TEMA.demoId && !TEMA.cliente) ? 'demo1234' : '' })), h('button', { class: 'btn block' }, 'Entrar'));
+  $app().replaceChildren(h('div', { class: 'login' }, logo(64), h('h1', null, S.pub.nombre || 'Panel'), h('p', { class: 'sub' }, (window.TEMA && TEMA.demoId && !TEMA.cliente) ? 'Es una demo: lo que cargues queda guardado en este dispositivo. Clave inicial: demo1234 (la podés cambiar en Seguridad).' : 'Entrá para gestionar tus reservas.'), h('div', { id: 'instalar-box', style: 'margin:0 0 1.2rem;text-align:center' }), f, h('button', { type: 'button', class: 'link', onclick: () => pantallaOlvide(datos(f).email) }, '¿Olvidaste tu clave?'), volverBtn(), firma()));
+  pintarInstalar();
 }
-function salir(vencida) { if (!vencida && window.TEMA && TEMA.demoId) { try { sessionStorage.setItem('weeb_salio', '1'); } catch (e) {} } S.token = ''; S.user = null; localStorage.removeItem('weeb_token'); cerrar(true); if (vencida) toast('La sesión venció. Volvé a entrar.', 'err'); pantallaLogin(); }
+/* botón para instalar el panel como app, también en la pantalla de ingreso (así sirve mandar el link directo) */
+function pintarInstalar() {
+  const b = document.getElementById('instalar-box'); if (!b) return;
+  const ios = /iphone|ipad/i.test(navigator.userAgent), ya = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (ya) { b.replaceChildren(); return; }
+  const ayuda = h('p', { class: 'muted small', style: 'margin-top:.6rem', hidden: true }, ios ? 'En iPhone: tocá el botón Compartir de Safari (el cuadrado con la flecha) y elegí «Agregar a inicio».' : 'Tocá el menú del navegador (los 3 puntitos) y elegí «Instalar app» o «Agregar a la pantalla de inicio».');
+  b.replaceChildren(h('button', { type: 'button', class: 'btn block', style: 'margin-bottom:.2rem', onclick: async () => { if (S.instalar) { S.instalar.prompt(); await S.instalar.userChoice; S.instalar = null; pintarInstalar(); } else ayuda.hidden = false; } }, '📲 Descargar la app'), ayuda);
+}
+function salir(vencida) { pcBorrarTodo(); try { localStorage.removeItem('pc-user'); } catch (e) {} if (!vencida && window.TEMA && TEMA.demoId) { try { sessionStorage.setItem('weeb_salio', '1'); } catch (e) {} } S.token = ''; S.user = null; localStorage.removeItem('weeb_token'); cerrar(true); if (vencida && !esDemo()) toast('La sesión venció. Volvé a entrar.', 'err'); pantallaLogin(); }
 
 async function entrar() {
   if (S.user && S.user.rol === 'encargada') { renderEncargada(); return; }   // la encargada no usa el resto del panel
-  await cargarBase(); render();
+  const base = cargarBase();
+  S.baseP = base.catch(() => {});
+  if (S.view === 'inicio') { render(); return; }   /* el inicio no necesita datos: se ve al toque */
+  await base; render();
 }
 /** Lo que vale un plan en un horario: el precio puntual si está cargado, si no el precio base. */
 const precioEn = (pl, turnoId) => (pl.precios && pl.precios[turnoId] != null && pl.precios[turnoId] !== '' ? Number(pl.precios[turnoId]) : pl.precio);
@@ -142,8 +225,8 @@ const salonColor = id => (S.cfg && S.cfg.colores || {})[id] || '';   /* config.j
 const barraSalon = id => salonColor(id) ? 'border-left:5px solid ' + salonColor(id) + ';padding-left:.6rem' : null;
 const salonDe = id => (S.salones.find(s => s.id === id) || {}).nombre || '';
 
-const ACTIVAR = /[?&]activar=1/.test(location.search); if (ACTIVAR) S.view = 'web';
-const VISTAS = { agenda: ['Agenda', vAgenda], reservas: ['Reservas', vReservas], caja: ['Caja', vCaja], turnos: ['Planes', vTurnos], web: ['Mi web', vWeb], ajustes: ['Ajustes', vAjustes] };
+const ACTIVAR = /[?&]activar=1/.test(location.search); if (ACTIVAR && !(window.TEMA && TEMA.demoId && !TEMA.cliente)) S.view = 'web';   /* en la demo se abre siempre en el inicio (ahí está «Mi web» destacado) */
+const VISTAS = { inicio: ['Inicio', vInicio], agenda: ['Agenda', vAgenda], reservas: ['Reservas', vReservas], caja: ['Caja', vCaja], turnos: ['Planes', vTurnos], cumples: ['Cumples', vCumples], web: ['Mi web', vWeb], ajustes: ['Ajustes', vAjustes] };
 function render() {
   if (S.user && S.user.rol === 'encargada') return renderEncargada();
   const main = h('main', { class: 'wrap', id: 'vista' });
@@ -152,7 +235,7 @@ function render() {
   $app().replaceChildren(
     volverBtn(),
     h('header', { class: 'top' }, h('span', { class: 'back-sp' }), h('div', { class: 'name' }, S.pub.nombre), h('button', { class: 'icon', title: 'Salir', 'aria-label': 'Salir', onclick: () => salir() }, '⎋')),
-    main, firma(), tabs);
+    ...[main, firma(), tabs, S.view !== 'inicio' ? h('button', { class: 'menu-pill', type: 'button', onclick: () => { S.view = 'inicio'; render(); window.scrollTo(0, 0); } }, svg(IC.inicio), 'Inicio') : null].filter(Boolean));
   VISTAS[S.view][1](main);
 }
 const cargando = el => { if (cargandoSilencioso) { cargandoSilencioso = false; return; } el.replaceChildren(h('p', { class: 'empty' }, h('img', { class: 'tw3d', src: 'tuweeb-icono.svg', alt: 'tuweeb' }))); };
@@ -784,6 +867,145 @@ async function vAjustes(main) {
   const ios = /iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone;
   const app = S.instalar ? h('button', { class: 'btn soft', onclick: async () => { S.instalar.prompt(); await S.instalar.userChoice; S.instalar = null; render(); } }, '📲 Instalar como app') : ios ? h('p', { class: 'muted small' }, '📲 Para instalar en iPhone: tocá el botón Compartir de Safari y elegí "Agregar a inicio".') : h('p', { class: 'muted small' }, 'Si tu navegador lo permite, vas a ver acá el botón para instalar el panel como app.');
   main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Ajustes')), h('div', { class: 'card' }, app), f, h('h3', { class: 'sec' }, 'Encargada'), bloqueEncargada(), h('h3', { class: 'sec' }, 'Seguridad'), h('div', { class: 'card' }, h('p', { class: 'muted small' }, 'Tu usuario es tu mail: ' + S.user.email + '. Para cambiarlo alcanza con tu clave actual.'), ce, h('h4', { style: 'margin:1.2rem 0 .4rem' }, 'Cambiar clave'), cf));
+}
+
+/* ───── INICIO: botonera de 3 columnas (reemplaza la barra de abajo en el celular) ───── */
+const ICX = {
+  cumples: '<path d="M4 21h16M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M5 17c1.6 1.2 3.2 1.2 4.7 0s3.1-1.2 4.6 0 3.1 1.2 4.7 0"/><path d="M12 13V9M12 6.5c-.9-.9-.9-2 0-3.5.9 1.5.9 2.6 0 3.5z"/>',
+  inicio: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  verweb: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  invitacion: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>'
+};
+Object.assign(IC, ICX);
+function vInicio(main) {
+  const hora = new Date().getHours(), saludo = hora < 12 ? '¡Buen día!' : hora < 20 ? '¡Buenas tardes!' : '¡Buenas noches!';
+  const fecha = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const T = [
+    ['agenda', 'Agenda', 'Tus fechas'], ['reservas', 'Reservas', 'Ver y cargar'], ['caja', 'Caja', 'Ingresos y gastos'],
+    ['turnos', 'Planes', 'Combos y horarios'], ['cumples', 'Cumples que vuelven', 'Avisos para volver'], ['web', 'Mi web', esDemo() ? 'Mirá cuánto sale tu web' : 'Pagos y vencimientos'],
+    ['ajustes', 'Ajustes', 'Datos y clave'], ['verweb', 'Ver mi web', 'Se abre aparte', '../'], ['invitacion', 'Invitaciones', 'Para compartir', '../invitacion.html']
+  ];
+  if (esDemo()) T.unshift(T.splice(T.findIndex(x => x[0] === 'web'), 1)[0]);   /* demo: «Mi web» primero y destacado, para ver los precios */
+  const tile = ([k, t, s, href]) => {
+    const kids = [h('span', { class: 'tile-ic' }, svg(IC[k])), h('b', null, t), h('small', null, s)];
+    return href ? h('a', { class: 'tile', href, target: '_blank', rel: 'noopener' }, kids)
+      : h('button', { class: 'tile' + (k === 'web' && esDemo() ? ' tile-web' : k === 'cumples' && !esDemo() ? ' tile-nuevo' : ''), type: 'button', onclick: async () => { await (S.baseP || 0); S.view = k; render(); window.scrollTo(0, 0); } }, kids);
+  };
+  main.replaceChildren(h('div', { class: 'hola' }, h('h2', null, saludo), h('p', { class: 'muted' }, fecha.charAt(0).toUpperCase() + fecha.slice(1))),
+    h('div', { class: 'tiles' }, T.map(tile)));
+}
+
+/* ───── CUMPLES QUE VUELVEN: los chicos cumplen el mismo día todos los años; 3 avisos (3, 2 y 1 mes antes) para que vuelvan a festejar ───── */
+const CUMPLE_DEF = [
+  { dias: 90, nombre: 'Aviso 1 · 3 meses antes', asunto: '🎉 Se viene el cumple de {nino}',
+    texto: '¡Hola {papa}! 🎉 ¿Te acordás del cumple de {nino} en {salon}? El {fecha} se viene otra vez su cumple. {edad}Nos encantaría festejarlo de nuevo con ustedes 🥳\n\nSi reservás con tiempo, te guardamos el día y el horario que más te guste. ¿Querés que te pase los combos de este año?' },
+  { dias: 60, nombre: 'Aviso 2 · 2 meses antes', asunto: '📅 Faltan 2 meses para el cumple de {nino}',
+    texto: '¡Hola {papa}! 👋 Faltan 2 meses para el cumple de {nino} ({fecha}). {edad}Las fechas de fin de semana se van llenando 📅\n\nSi querés festejar otra vez en {salon}, todavía estás a tiempo de elegir el día. Mirá los combos y reservá en un minuto 👇' },
+  { dias: 30, nombre: 'Aviso 3 · 1 mes antes', asunto: '⏰ Falta 1 mes para el cumple de {nino}',
+    texto: '¡Hola {papa}! ⏰ Falta 1 mes para el cumple de {nino} ({fecha}). {edad}Todavía quedan fechas libres 🎈\n\nEscribinos y te ayudamos a armar la fiesta: vos elegís la hora y el combo, nosotros nos ocupamos del resto 💛' }
+];
+const ckey = k => 'cumples-' + ((S.cfg && S.cfg.cliente) || 'panel') + '-' + k;
+/* Textos, marcas de enviado y el envío automático viven en la planilla (pestaña «Cumples», vía la fábrica).
+   Lo que había guardado en este navegador se pasa una sola vez a la planilla. */
+const CUMPLE = { st: null };
+function cumpleLocal(k) { try { return JSON.parse(localStorage.getItem(ckey(k)) || 'null'); } catch (e) { return null; } }
+async function cumpleCargar() {
+  let st; try { st = await api('admin.cumplesLeer', {}); }
+  catch (e) { if (!/desconocida/i.test(e.message)) throw e; CUMPLE.st = { local: true, textos: cumpleLocal('textos') || [], env: cumpleLocal('env') || {} }; return CUMPLE.st; }   // la fábrica todavía no se actualizó: sigue como antes, en este navegador
+  const sinTextos = !(st.textos || []).every(t => t && t.texto), envL = cumpleLocal('env') || {}, faltan = Object.keys(envL).filter(k => !(st.env || {})[k]);
+  if (sinTextos || faltan.length) {   /* remitente, responder a y link: los de los ajustes del salón (nombre, mail y web) */
+    const txL = cumpleLocal('textos'), q = {};
+    if (sinTextos) q.textos = CUMPLE_DEF.map((d, i) => { const t = { ...d, ...((txL && txL[i]) || {}) }; return { asunto: t.asunto, texto: t.texto }; });
+    if (faltan.length) { q.env = {}; faltan.forEach(k => { q.env[k] = envL[k]; }); }
+    st = await api('admin.cumplesGuardar', q);
+    try { localStorage.removeItem(ckey('textos')); localStorage.removeItem(ckey('env')); } catch (e) {}
+  }
+  CUMPLE.st = st; return st;
+}
+function cumpleTextos() { const x = (CUMPLE.st && CUMPLE.st.textos) || []; return CUMPLE_DEF.map((d, i) => ({ ...d, ...(x[i] || {}) })); }
+function cumpleLocalGuardar(k, v) { try { if (v == null) localStorage.removeItem(ckey(k)); else localStorage.setItem(ckey(k), JSON.stringify(v)); } catch (e) {} }
+async function cumpleGuardarTextos(tx) { if (CUMPLE.st && CUMPLE.st.local) { cumpleLocalGuardar('textos', tx); CUMPLE.st.textos = tx || []; return; } CUMPLE.st = await api('admin.cumplesGuardar', { textos: tx || CUMPLE_DEF.map(d => ({ asunto: d.asunto, texto: d.texto })) }); }
+function cumpleEnviados() { return (CUMPLE.st && CUMPLE.st.env) || {}; }
+function cumpleMarcar(k, como) { const e = cumpleEnviados(); e[k] = { como, fecha: new Date().toISOString() }; if (CUMPLE.st && CUMPLE.st.local) { cumpleLocalGuardar('env', e); return Promise.resolve(); } return api('admin.cumplesMarcar', { clave: k, como }).catch(er => toast(er.message, 'err')); }
+const cuandoEnv = x => { const d = new Date(x && x.fecha); return isNaN(d) ? '' : d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }); };
+const fechaLarga = d => d.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
+function cumpleLlenar(t, c) {
+  const nom = (S.pub && S.pub.nombre) || 'el salón';
+  return String(t || '').replace(/\{papa\}/g, c.papa).replace(/\{nino\}/g, c.nino).replace(/\{edad\}/g, c.edad ? '¡Cumple ' + c.edad + '! ' : '').replace(/\{fecha\}/g, fechaLarga(c.prox)).replace(/\{salon\}/g, nom).replace(/Hola !/g, 'Hola!').replace(/ {2,}/g, ' ');
+}
+async function vCumples(main) {
+  cargando(main);
+  let rs; try { [rs] = await Promise.all([api('admin.reservas', {}), cumpleCargar()]); } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, e.message)); return; }
+  const H = new Date(hoy() + 'T12:00:00'), DIA = 86400000, vale = r => r.estado !== 'cancelada' && r.estado !== 'vencida';
+  const tel = r => String(r.telefono || '').replace(/\D/g, '');
+  const porChico = {};
+  rs.filter(r => vale(r) && r.fecha && r.fecha < hoy()).forEach(r => {
+    const nino = String(r.ninoNombre || '').trim(), k = tel(r) + '|' + (nino || r.nombre || '').toLowerCase();
+    if (!porChico[k] || porChico[k].fecha < r.fecha) porChico[k] = r;
+  });
+  const lista = Object.values(porChico).map(r => {
+    const f = new Date(r.fecha + 'T12:00:00'); let prox = new Date(H.getFullYear(), f.getMonth(), f.getDate(), 12);
+    if (prox < H) prox = new Date(H.getFullYear() + 1, f.getMonth(), f.getDate(), 12);
+    const dias = Math.round((prox - H) / DIA), anios = prox.getFullYear() - f.getFullYear(), e0 = parseInt(r.ninoEdad, 10);
+    const ya = rs.some(x => x !== r && vale(x) && tel(x) && tel(x) === tel(r) && Math.abs(new Date(x.fecha + 'T12:00:00') - prox) < 50 * DIA);
+    const etapa = dias <= 30 ? 2 : dias <= 60 ? 1 : dias <= 90 ? 0 : -1;
+    return { r, prox, dias, ya, etapa, nino: String(r.ninoNombre || '').trim() || 'el cumpleañero', edad: e0 > 0 ? e0 + anios : '', papa: String(r.nombre || '').trim().split(' ')[0] || '', tel: tel(r), email: String(r.email || '').trim() };
+  }).filter(c => c.dias <= 100).sort((a, b) => a.dias - b.dias);
+  const textos = cumpleTextos(), env = cumpleEnviados();
+  const base = new URL('../', location.href).href;
+  const fila = c => {
+    const t = c.etapa >= 0 ? textos[c.etapa] : null, k = c.r.id + '|' + c.prox.getFullYear() + '|' + c.etapa, hecho = env[k];
+    const msg = t ? cumpleLlenar(t.texto, c) : '';
+    const cel = /Android|iPhone|iPad/i.test(navigator.userAgent), num = c.tel.length <= 10 ? '549' + c.tel : c.tel;
+    const waTxt = msg + '\n\n👉 Combos: ' + base + 'planes.html\n👉 Reservar: ' + base + 'reservar/';
+    const wa = c.tel ? (cel ? 'whatsapp://send?phone=' + num + '&text=' : 'https://wa.me/' + num + '?text=') + encodeURIComponent(waTxt) : '';
+    const mailCuerpo = msg + '\n\n────────────\n🎈 Mirá los combos: ' + base + 'planes.html\n📅 Elegí tu fecha y reservá: ' + base + 'reservar/\n' + ((S.pub && S.pub.whatsapp) ? '💬 WhatsApp: https://wa.me/' + String(S.pub.whatsapp).replace(/\D/g, '') + '\n' : '') + '\n¡Te esperamos!\n' + ((S.pub && S.pub.nombre) || '');
+    const mail = c.email ? 'mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent(cumpleLlenar(t ? t.asunto : '', c)) + '&body=' + encodeURIComponent(mailCuerpo) : '';
+    const marcar = como => () => { const p = cumpleMarcar(k, como); api('admin.notaGuardar', { reservaId: c.r.id, texto: '🎂 Cumples que vuelven: ' + t.nombre.toLowerCase() + ' enviado por ' + como }).catch(() => {}); Promise.all([p, new Promise(r => setTimeout(r, 400))]).then(() => vCumples(main)); };
+    const estado = c.ya ? h('span', { class: 'chip ok' }, '🎉 Ya reservó') : hecho ? h('span', { class: 'chip ok' }, '✓ ' + t.nombre.split(' · ')[0] + (hecho.como === 'solo' ? ' salió solo' : ' enviado') + (cuandoEnv(hecho) ? ' · ' + cuandoEnv(hecho) : '')) : t ? h('span', { class: 'chip warn' }, t.nombre.split(' · ')[0] + ' de 3') : h('span', { class: 'chip' }, 'Pronto');
+    const botones = (!c.ya && t && !hecho) ? h('div', { class: 'row', style: 'margin-top:.7rem;gap:.5rem;flex-wrap:wrap' },
+      wa ? h('a', { class: 'btn sm', href: wa, target: '_blank', rel: 'noopener', onclick: marcar('WhatsApp') }, 'Enviar por WhatsApp') : '',
+      mail ? h('a', { class: 'btn sm soft', href: mail, onclick: marcar('mail') }, 'Enviar por mail') : '',
+      (!wa && !mail) ? h('span', { class: 'muted small' }, 'No dejó WhatsApp ni mail') : '') : '';
+    return h('div', { class: 'card cumple' }, h('div', { class: 'cumple-h' }, h('div', null, h('b', null, c.nino + (c.edad ? ' · cumple ' + c.edad : '')), h('div', { class: 'muted small' }, fechaLarga(c.prox) + ' · ' + (c.dias === 0 ? 'hoy' : 'en ' + c.dias + ' días') + (c.papa ? ' · ' + c.papa : ''))), estado), botones);
+  };
+  const ahora = lista.filter(c => c.etapa >= 0 && !c.ya && !env[c.r.id + '|' + c.prox.getFullYear() + '|' + c.etapa]);
+  const resto = lista.filter(c => ahora.indexOf(c) < 0);
+  /* textos editables: si no se cambian, van los de fábrica */
+  const editor = h('details', { class: 'card', style: 'margin-top:1rem' }, h('summary', { style: 'cursor:pointer;font-weight:700' }, '✏️ Editar los mensajes'),
+    h('p', { class: 'muted small', style: 'margin:.6rem 0' }, 'Podés usar: {papa} nombre de la mamá o el papá · {nino} nombre del chico · {edad} pone «¡Cumple 8!» · {fecha} el día del cumple · {salon} tu salón. Si no cambiás nada, se mandan estos textos.'),
+    textos.map((t, i) => h('div', { style: 'margin-bottom:1rem' }, h('label', { class: 'small', style: 'font-weight:700;display:block;margin-bottom:.3rem' }, t.nombre),
+      h('input', { 'data-i': i, 'data-c': 'asunto', value: t.asunto, placeholder: 'Asunto del mail', style: 'width:100%;margin-bottom:.4rem' }),
+      h('textarea', { 'data-i': i, 'data-c': 'texto', rows: '5', style: 'width:100%' }, t.texto))),
+    h('div', { class: 'row', style: 'gap:.5rem;flex-wrap:wrap' },
+      h('button', { class: 'btn sm', type: 'button', onclick: e => { const x = CUMPLE_DEF.map(() => ({})); e.target.closest('details').querySelectorAll('[data-i]').forEach(el => { x[el.dataset.i][el.dataset.c] = el.value; }); accion(e.target, async () => { await cumpleGuardarTextos(x.map((y, i) => ({ asunto: y.asunto != null ? y.asunto : textos[i].asunto, texto: y.texto != null ? y.texto : textos[i].texto }))); toast('Mensajes guardados', 'ok'); vCumples(main); }); } }, 'Guardar mensajes'),
+      h('button', { class: 'btn sm line', type: 'button', onclick: e => accion(e.target, async () => { await cumpleGuardarTextos(null); toast('Volvieron los textos originales', 'ok'); vCumples(main); }) }, 'Volver a los originales')));
+  /* envío automático por mail: arranca apagado; se prende acá */
+  const st = CUMPLE.st || {}, porId = {}; rs.forEach(r => { porId[r.id] = r; });
+  const solos = Object.keys(env).filter(k => env[k] && env[k].como === 'solo').sort((a, b) => String(env[b].fecha).localeCompare(String(env[a].fecha))).slice(0, 15);
+  const sw = h('input', { type: 'checkbox', checked: !!st.activo, onchange: e => { const on = e.target.checked; e.target.disabled = true;
+    api('admin.cumplesGuardar', { activo: on }).then(r => { CUMPLE.st = r; toast(on ? 'Listo: los avisos salen solos por mail' : 'Envío automático pausado', 'ok'); vCumples(main); })
+      .catch(er => { toast(er.message, 'err'); e.target.checked = !on; e.target.disabled = false; }); } });
+  const auto = st.local ? h('div', { class: 'card', style: 'margin-bottom:1rem' }, h('p', { class: 'muted small', style: 'margin:0' }, (window.TEMA && TEMA.demoId && !TEMA.cliente) ? '✉️ En tu web, estos avisos pueden salir solos por mail: 3 meses, 2 meses y 1 mes antes del cumple.' : '✉️ Muy pronto vas a poder hacer que estos avisos salgan solos por mail.')) : h('div', { class: 'card', style: 'margin-bottom:1rem' },
+    h('label', { class: 'row', style: 'gap:.6rem;align-items:center;font-weight:700;cursor:pointer' }, sw, 'Mandar los avisos solos por mail'),
+    h('p', { class: 'muted small', style: 'margin:.5rem 0 .8rem' }, st.activo
+      ? 'Prendido: todos los días a la mañana salen solos los avisos que tocan (3 meses, 2 meses y 1 mes antes), a quienes dejaron su mail. Nunca se manda dos veces el mismo aviso.'
+      : 'Apagado: no sale ningún mail solo. Antes de prenderlo, mandate una prueba para ver cómo llega.'),
+    h('div', { class: 'row', style: 'gap:.5rem;flex-wrap:wrap;align-items:center' },
+      h('button', { class: 'btn sm soft', type: 'button', onclick: e => accion(e.target, async () => { const r = await api('admin.cumplesPrueba', { aviso: 0 }); toast('Te mandamos una prueba a ' + r.a, 'ok'); }) }, 'Mandarme una prueba'),
+      st.bajas ? h('span', { class: 'muted small' }, st.bajas + (st.bajas === 1 ? ' persona pidió' : ' personas pidieron') + ' no recibir más avisos') : ''),
+    solos.length ? h('div', { style: 'margin-top:.9rem' }, h('b', { class: 'small' }, 'Salieron solos'),
+      solos.map(k => { const [rid, , et] = k.split('|'), r = porId[rid] || {}; return h('div', { class: 'muted small', style: 'margin-top:.3rem' },
+        '✉️ ' + cuandoEnv(env[k]) + ' · ' + (CUMPLE_DEF[+et] ? CUMPLE_DEF[+et].nombre.split(' · ')[0] : 'Aviso') + ' · ' + (String(r.ninoNombre || '').trim() || 'cumpleañero') + (env[k].a ? ' · ' + env[k].a : '')); })) : '');
+  main.replaceChildren(...[h('div', { class: 'bar' }, h('h2', null, 'Cumples que vuelven')),
+    h('p', { class: 'muted small', style: 'margin:-.2rem 0 1rem' }, 'Los chicos cumplen el mismo día todos los años. Acá ves quién festejó con vos y cuándo se acerca su próximo cumple, para invitarlo a volver: 3 meses, 2 meses y 1 mes antes.'),
+    auto,
+    lista.length ? [
+      h('h3', { class: 'sec' }, ahora.length ? 'Para avisar ahora (' + ahora.length + ')' : 'Para avisar ahora'),
+      ahora.length ? ahora.map(fila) : h('p', { class: 'muted small' }, 'No hay avisos pendientes. ¡Todo al día! 🙌'),
+      resto.length ? [h('h3', { class: 'sec' }, 'Próximos y ya avisados'), resto.map(fila)] : ''
+    ] : h('div', { class: 'card' }, h('p', null, '🎂 Todavía no hay cumples para avisar.'), h('p', { class: 'muted small' }, 'A medida que se hagan festejos reservados desde tu web, acá vas a ver cuándo se acerca el próximo cumple de cada chico y lo vas a poder invitar con un toque.')),
+    editor].flat(Infinity).filter(Boolean));
 }
 
 iniciar().catch(e => { $app().replaceChildren(h('p', { class: 'empty' }, 'No se pudo cargar el panel: ' + e.message)); });

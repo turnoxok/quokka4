@@ -46,6 +46,8 @@ Revisado el 2026-12-10.
 - 2026-11-27 · Acceso de encargada: ve solo cumples confirmados, marca listo y anota.
 - 2026-12-10 · Velocidad: armado automático después de publicar desde el editor, la web abre sin esperar al servidor (`tema-datos.json`, sin la pantalla de tuweeb), 3D comprimido y la carga se va apenas está lista la entrada. Armada una vez a mano: el botón «hs de juego» sigue en la barra y la carga muestra el logo de Quokka.
 
+- 2026-12-10 · Panel nuevo (traído del molde de demo, mezclado con lo propio de Quokka): abre al instante con lo último que vio y se actualiza solo por atrás; instalable como app «Panel Quokka» con el logo; inicio con botonera; «Cumples que vuelven» con el envío automático por mail APAGADO (se prende ahí mismo). Siguen igual: 3 salones, caja por salón con el total, cuenta por salón, hs de juego (solapa en Reservas y habilitar desde un día bloqueado), encargada y Mi web. El ingreso ya no dice «Es una demo». No se trajo del molde: niños/adultos por combo, precio de extras en Planes ni el logo con silueta automática.
+
 **A medias**
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
