@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="./assets/models/favicon.png" />
 <link rel="apple-touch-icon" href="./assets/models/favicon.png" />
 <meta name="theme-color" content="#7CC23A" />
-<script src="./tema.js?v=56"></script>
+<script src="./tema.js?v=57"></script>
 <script>(function(){function go(){fetch('./reservar/config.json').then(function(r){return r.json()}).then(function(c){return fetch(c.api+'?action=config'+(c.cliente?'&cl='+encodeURIComponent(c.cliente):''))}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.data&&j.data.planes)localStorage.setItem('planes-cfg-v3',JSON.stringify(j.data))}).catch(function(){})}addEventListener('load',function(){(window.requestIdleCallback||function(f){setTimeout(f,3000)})(go,{timeout:8000})})})();</script>
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="es_AR" />

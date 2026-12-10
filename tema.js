@@ -215,7 +215,7 @@ function enlaces(){
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
     try{var u=new URL(a.href,location.href);if(u.origin===location.origin&&!u.searchParams.has('d')&&!/^(#|mailto:|tel:)/.test(a.getAttribute('href'))){u.searchParams.set('d',T.demo.id);a.href=u.href}}catch(x){}},true);
   /* el panel instalado como app abre la demo directamente */
-  if(/\/panel\//.test(location.pathname)){var m=document.querySelector('link[rel=manifest]');if(m)fetch(m.href).then(function(r){return r.json()}).then(function(j){j.start_url='./?d='+T.demo.id;j.name='Panel '+(T.nombre||'demo');j.short_name=(T.nombre||'Panel').slice(0,12);m.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/manifest+json'}))}).catch(function(){})}
+  if(!T.cliente&&/\/panel\//.test(location.pathname)){var m=document.querySelector('link[rel=manifest]');if(m)fetch(m.href).then(function(r){return r.json()}).then(function(j){j.start_url='./?d='+T.demo.id;j.name='Panel '+(T.nombre||'demo');j.short_name=(T.nombre||'Panel').slice(0,12);m.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/manifest+json'}))}).catch(function(){})}
 }
 function listo(){logos();textos();enlaces();if(T.logo){var pl=0;new MutationObserver(function(){if(pl)return;pl=setTimeout(function(){pl=0;document.querySelectorAll('img[src*="planetaninos-logo"],img[src*="planetaninos-marciano"],img[src*="logo-slogan"]').forEach(function(i){if(i.src!==T.logo)i.src=T.logo;i.setAttribute('data-t','1')})},120)}).observe(document.body,{childList:true,subtree:true})}}
 aplicar();

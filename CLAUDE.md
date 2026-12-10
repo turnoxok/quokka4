@@ -56,7 +56,7 @@ Revisado el 2026-12-10.
 - 2026-12-10 · Panel · Ajustes: se sacó «Color principal» (no hacía nada). Arreglado el error «Cannot read properties of undefined (reading 'catch')» al cancelar «Instalar como app».
 
 - 2026-12-10 · Panel: fondo liso #203258 (al final de `panel/panel.css`).
-- 2026-12-10 · Panel instalable: usa el `panel/manifest.webmanifest` propio («Panel Quokka», íconos con el logo, color #203258). Antes el panel armaba el manifiesto en el momento y el celular lo guardaba como acceso directo con el logo de Chrome encima.
+- 2026-12-10 · Panel instalable: usa el `panel/manifest.webmanifest` propio («Panel Quokka», íconos con el logo, color #203258). Antes el panel armaba el manifiesto en el momento y el celular lo guardaba como acceso directo con el logo de Chrome encima (lo hacían `app.js` y `tema.js`, que ahora no lo tocan en la web del cliente; `tema.js?v=57`).
 
 **A medias**
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
