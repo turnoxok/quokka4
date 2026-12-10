@@ -50,7 +50,7 @@ Revisado el 2026-12-10.
 
 - 2026-12-10 · Invitación nueva (la del molde de demo) con el logo y los colores de Quokka; título y vista al compartir con el nombre Quokka.
 
-- 2026-12-10 · Reservas nuevas (`reservar/`, motor del molde de demo con `"asistente": true`): primero se elige el salón (Original, Selva o Park, con su botón y su color) y después el asistente (cumple → invitados → día con precio → horario → combo → resumen), mostrando solo los horarios y combos de ese salón. Hora de inicio fija, como antes. Desde la página de combos («Reservar este combo») sigue entrando directo con el combo elegido. El pago total con descuento y los invitados extra aparecen porque están cargados en el panel (combos con 25% OFF y $20.000 por extra).
+- 2026-12-10 · Reservas nuevas (`reservar/`, motor del molde de demo con `"asistente": true`, ordenado como pidió Ronaldo): 1 Salón (Original, Selva o Park, con su botón y su color) → 2 Combo (con su descripción y precio «desde») → 3 Tu fiesta (fecha del cumple, nombre y edad) → 4 Día (precio de ese combo) → 5 Horario → 6 Resumen. Sin paso de invitados: el combo ya dice cuántos incluye y los extra se cobran aparte. Desde Combos («Reservar este combo», `?plan=…&salon=…`) entra con salón y combo ya elegidos y arranca en «Tu fiesta». Hora de inicio fija. El pago total con descuento y los invitados extra aparecen porque están cargados en el panel (Ronaldo los quiere así).
 
 **A medias**
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
