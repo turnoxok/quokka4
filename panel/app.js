@@ -61,7 +61,7 @@ async function llamar(action, data, publico, reintento) {
 /* ───── Panel rápido: lo que ya se vio se muestra al instante y se actualiza solo por atrás ─────
    Las lecturas (listas, planes, ajustes…) se guardan en este dispositivo. Al abrir una sección se muestra lo guardado enseguida
    y en paralelo se pide al servidor; si cambió algo, la pantalla se actualiza sola. Lo que se guarda o borra va siempre al servidor. */
-const LEE = /^admin\.(salones|turnos|bloqueos|planes|config|contenido|reservas|movimientos|servicio|usuarios|web|presupuesto)$/;
+const LEE = /^admin\.(salones|turnos|bloqueos|planes|config|contenido|reservas|movimientos|servicio|usuarios|web|presupuesto|juego)$/;
 const PC = { m: null, t: 0 };
 const pcKey = () => 'pc:' + ((S.cfg && S.cfg.cliente) || '') + ':' + ((S.user && S.user.email) || localStorage.getItem('weeb_email') || '');
 function pcMapa() { if (PC.m && PC.k === pcKey()) return PC.m; PC.k = pcKey(); try { PC.m = JSON.parse(localStorage.getItem(PC.k) || '{}') || {}; } catch (e) { PC.m = {}; } return PC.m; }
@@ -229,6 +229,7 @@ const salonDe = id => (S.salones.find(s => s.id === id) || {}).nombre || '';
 const ACTIVAR = /[?&]activar=1/.test(location.search); if (ACTIVAR && !(window.TEMA && TEMA.demoId && !TEMA.cliente)) S.view = 'web';   /* en la demo se abre siempre en el inicio (ahí está «Mi web» destacado) */
 const VISTAS = { inicio: ['Inicio', vInicio], agenda: ['Agenda', vAgenda], reservas: ['Reservas', vReservas], caja: ['Caja', vCaja], turnos: ['Planes', vTurnos], cumples: ['Cumples', vCumples], web: ['Mi web', vWeb], ajustes: ['Ajustes', vAjustes] };
 function render() {
+  sacarFab();
   if (S.user && S.user.rol === 'encargada') return renderEncargada();
   const main = h('main', { class: 'wrap', id: 'vista' });
   const visibles = Object.entries(VISTAS);
@@ -240,7 +241,8 @@ function render() {
   VISTAS[S.view][1](main);
 }
 const cargando = el => { if (cargandoSilencioso) { cargandoSilencioso = false; return; } el.replaceChildren(h('p', { class: 'empty' }, h('img', { class: 'tw3d', src: 'tuweeb-icono.svg', alt: 'tuweeb' }))); };
-const fab = fn => h('button', { class: 'fab', 'aria-label': 'Nueva reserva', onclick: fn }, '+');
+const sacarFab = () => document.querySelectorAll('body > .fab').forEach(x => x.remove());
+const fab = (fn, label) => { sacarFab(); document.body.appendChild(h('button', { class: 'fab', type: 'button', 'aria-label': label || 'Nueva reserva', onclick: fn }, '+')); return ''; };
 
 /* ───── AGENDA ───── */
 async function vAgenda(main) {
@@ -351,8 +353,8 @@ function juegoForm(f, s, cerrarForm) {
   form.addEventListener('submit', () => guardar($('button.btn.block', form), 'abierto'));
   return form;
 }
-const tabsReservas = () => h('div', { class: 'seg' }, [['cumples', 'Cumples'], ['juego', 'hs de juego']].map(([k, t]) => h('button', { class: (S.reTipo || 'cumples') === k ? 'on' : '', onclick: () => { S.reTipo = k; refrescar(); } }, t)));
-const estJuego = r => r.estado === 'confirmada' ? ['Pagado', 'confirmada'] : r.estado === 'pendiente' ? ['Falta pago', 'pendiente'] : [r.estado === 'vencida' ? 'Venció' : 'Cancelada', 'cancelada'];
+const tabsReservas = () => h('div', { class: 'seg' }, [['cumples', 'Cumples'], ['juego', 'hs de juego']].map(([k, t]) => h('button', { class: (S.reTipo || 'cumples') === k ? 'on' : '', onclick: e => { if ((S.reTipo || 'cumples') === k) return; S.reTipo = k; const seg = e.currentTarget.parentNode; seg.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.toggle('on', b === e.currentTarget); }); e.currentTarget.replaceChildren(h('span', { class: 'spin' }), t); refrescar(); } }, t)));
+const estJuego = r => r.estado === 'confirmada' ? (Number(r.pagado) < Number(r.total) ? ['Falta cobrar', 'pendiente'] : ['Pagado', 'confirmada']) : r.estado === 'pendiente' ? ['Falta pago', 'pendiente'] : [r.estado === 'vencida' ? 'Venció' : 'Cancelada', 'cancelada'];
 async function vJuegoReservas(main) {
   cargando(main);
   let d; try { d = await api('admin.juego', {}); } catch (e) { main.replaceChildren(h('p', { class: 'empty' }, e.message)); return; }
@@ -373,7 +375,31 @@ async function vJuegoReservas(main) {
     lst.replaceChildren(...(partes.flat().length ? partes.flat() : [h('p', { class: 'empty' }, d.slots.length || d.reservas.length ? 'No hay reservas en esta lista.' : 'Todavía no habilitaste hs de juego. En la Agenda, tocá un día, bloqueá un horario y elegí «Habilitar hs de juego».')]));
   };
   const seg = h('div', { class: 'seg' }, Object.entries(filtros).map(([k, t]) => h('button', { class: filtro === k ? 'on' : '', onclick: e => { S.jgFiltro = k; vJuegoReservas(main); } }, t)));
-  main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Reservas')), tabsReservas(), h('input', { type: 'search', placeholder: 'Buscar por nombre, teléfono o código', value: S.jgQ || '', style: 'margin-bottom:.7rem', oninput: e => { S.jgQ = e.target.value; pintar(); } }), seg, lst); pintar();
+  main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Reservas')), tabsReservas(), h('input', { type: 'search', placeholder: 'Buscar por nombre, teléfono o código', value: S.jgQ || '', style: 'margin-bottom:.7rem', oninput: e => { S.jgQ = e.target.value; pintar(); } }), seg, lst, fab(() => nuevaJuego(), 'Nueva reserva de hs de juego')); pintar();
+}
+/* Nueva reserva de hs de juego cargada desde el panel (misma reserva que hace la familia en la página; después se marca el pago o «paga en el lugar» para que no venza) */
+async function nuevaJuego() {
+  sheet('Nueva reserva · hs de juego', h('p', { class: 'empty' }, h('img', { class: 'tw3d', src: 'tuweeb-icono.svg', alt: 'tuweeb' })));
+  let d; try { d = await api('admin.juego', {}); } catch (e) { cerrar(); toast(e.message, 'err'); return; }
+  const f0 = hoy(), slots = (d.slots || []).filter(sl => sl.estado === 'abierto' && sl.fecha >= f0);
+  if (!slots.length) { sheet('Nueva reserva · hs de juego', h('p', { class: 'muted' }, 'No hay horarios de hs de juego abiertos. En Disponibilidad, tocá un día, bloqueá un horario y elegí «Habilitar hs de juego».')); return; }
+  const ocupadas = sl => (d.reservas || []).filter(r => r.juegoId === sl.id && (r.estado === 'pendiente' || r.estado === 'confirmada')).length;
+  const slSel = h('select', { name: 'juegoId', required: true }, h('option', { value: '' }, 'Elegí el horario…'), slots.map(sl => { const lib = (sl.cupo > 0 ? sl.cupo : 10) - ocupadas(sl); return h('option', { value: sl.id, disabled: lib <= 0 }, `${fcorta(sl.fecha)} · ${sl.inicio} a ${sl.fin}` + (S.salones.length > 1 ? ' · ' + salonDe(sl.salonId).replace(/\s*\([^)]*\)\s*/, '') : '') + ' · ' + (lib > 0 ? lib + (lib === 1 ? ' mesa libre' : ' mesas libres') : 'completo')); }));
+  const tot = h('p', { class: 'muted small', style: 'margin:.2rem 0 .8rem' }), chi = inp('chicos', { type: 'number', min: '1', max: '50', required: true, value: '1', inputmode: 'numeric' });
+  const monto = inp('monto', { type: 'number', min: '0', placeholder: '0' });
+  const act = () => { const sl = slots.find(x => x.id === slSel.value), t = sl ? (Number(chi.value) || 0) * (Number(sl.precio) || 0) : 0; tot.textContent = sl ? 'Total ' + money(t) + (sl.precio ? ' (' + money(sl.precio) + ' por niño)' : '') : ''; if (!monto.dataset.tocado) monto.value = t || ''; };
+  monto.addEventListener('input', () => { monto.dataset.tocado = '1'; }); slSel.addEventListener('change', act); chi.addEventListener('input', act);
+  const f = h('form', { onsubmit: ev => { ev.preventDefault(); const x = datos(f); accion($('button.btn.block', f), async () => {
+    const r = await llamar('reservarJuego', { juegoId: x.juegoId, nombre: x.nombre, telefono: x.telefono, email: x.email, chicos: x.chicos, adultos: x.adultos || 0, web: '' });
+    await api('admin.juegoPago', { id: r.id, metodo: x.metodo === 'transferencia' ? 'transferencia' : 'efectivo', monto: x.metodo === 'nada' ? 0 : (x.monto === '' ? undefined : x.monto) });
+    toast('Reserva de hs de juego guardada', 'ok'); cerrar(); S.reTipo = 'juego'; refrescar(); juegoDetalle(r.id); }); } },
+    h('span', { class: 'field' }, h('span', { style: 'display:block;font-size:.82rem;color:var(--mute);font-weight:600;margin-bottom:.25rem' }, 'Horario'), slSel), tot,
+    campo('Nombre y apellido', inp('nombre', { required: true, placeholder: 'Quién reserva' })),
+    h('div', { class: 'grid2' }, campo('WhatsApp', inp('telefono', { type: 'tel', required: true })), campo('Mail (le llega la confirmación)', inp('email', { type: 'email', required: true }))),
+    h('div', { class: 'grid2' }, campo('Niños', chi), campo('Adultos', inp('adultos', { type: 'number', min: '0', max: '10', value: '0', inputmode: 'numeric' }))),
+    h('h3', { class: 'sec' }, '¿Ya pagó?'), h('div', { class: 'grid2' }, campo('Cómo', h('select', { name: 'metodo' }, h('option', { value: 'efectivo' }, 'Efectivo'), h('option', { value: 'transferencia' }, 'Transferencia'), h('option', { value: 'nada' }, 'Paga en el lugar'))), campo('Monto recibido $', monto)),
+    h('button', { class: 'btn block' }, 'Guardar reserva'));
+  sheet('Nueva reserva · hs de juego', f); act();
 }
 async function juegoDetalle(id) {
   sheet('Reserva de hs de juego', h('p', { class: 'empty' }, h('img', { class: 'tw3d', src: 'tuweeb-icono.svg', alt: 'tuweeb' })));

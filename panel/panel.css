@@ -125,3 +125,8 @@ h3.sec{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(-
 /* Quokka: fondo del panel #203258 (pedido de Ronaldo) */
 html,html body{background:#203258!important}
 html body::before{display:none}
+/* botón + siempre flotante (también en la compu) y solapa que avisa que está cargando */
+@media(min-width:900px){.fab{position:fixed;bottom:1.6rem;right:max(1.2rem,calc(50vw - 450px - 76px));margin:0}}
+.fab{display:flex;align-items:center;justify-content:center}
+.seg button:disabled{opacity:.75;cursor:wait}
+.seg .spin{display:inline-block;width:.9em;height:.9em;margin-right:.4em;vertical-align:-.1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite}

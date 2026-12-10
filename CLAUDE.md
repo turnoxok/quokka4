@@ -58,6 +58,9 @@ Revisado el 2026-12-10.
 - 2026-12-10 · Panel: fondo liso #203258 (al final de `panel/panel.css`).
 - 2026-12-10 · Panel instalable: usa el `panel/manifest.webmanifest` propio («Panel Quokka», íconos con el logo, color #203258). Antes el panel armaba el manifiesto en el momento y el celular lo guardaba como acceso directo con el logo de Chrome encima (lo hacían `app.js` y `tema.js`, que ahora no lo tocan en la web del cliente; `tema.js?v=57`).
 
+- 2026-12-10 · Panel · Reservas: el botón + queda siempre flotante abajo a la derecha (arriba de «Inicio» en el celu, también en la compu). En Cumples carga una reserva de cumple; en hs de juego carga una reserva de hs de juego (horario abierto con mesas libres, nombre, WhatsApp, mail, niños, adultos y si ya pagó: efectivo, transferencia o «paga en el lugar»). Usa la misma reserva que la página de hs de juego y después marca el pago con `admin.juegoPago` (con 0 si paga en el lugar, así no vence a los 15 minutos). A la familia le llega el mail de la página. Estado «Falta cobrar» si está confirmada sin pagar todo.
+- 2026-12-10 · Panel · Reservas: al tocar la solapa hs de juego se ve un cargador y no se puede apretar dos veces; la lista queda guardada y la próxima vez abre al instante.
+
 **A medias**
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
