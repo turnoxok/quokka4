@@ -64,3 +64,74 @@ button,.cal button{touch-action:manipulation;-webkit-tap-highlight-color:transpa
 .nav .mes:active,.atras:active{transform:scale(.96)}
 .nav .ar,.atras .ar{font-size:1.5rem;line-height:1;margin-top:-2px}
 .atras{margin:.2rem 0 .9rem}
+
+/* combo elegido desde la página de planes */
+.precombo{display:flex;flex-direction:column;gap:2px;padding:14px 16px;margin:.4rem 0 1rem;border-radius:14px;border:2px solid var(--ac,currentColor);background:rgba(255,255,255,.04)}
+.precombo b{font-size:1.05rem}
+.precombo .link{text-align:left;margin-top:6px;padding:0}
+
+/* asistente: cumple → invitados → día → horario → combo → resumen */
+.asis{--ok:#4A9996;--hot:#EE4854}
+.asteps{display:flex;gap:4px;margin:0 0 1.2rem;flex-wrap:wrap}
+.asteps span{flex:1 1 0;min-width:0;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-top:3px solid var(--line2);padding-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asteps span.on{border-color:var(--hot);color:var(--ink)}
+h2.asT{font-size:1.45rem;line-height:1.2;margin:1rem 0 .4rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+.asis .tg{display:inline-block;margin-top:4px;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--ok);color:#fff}
+.cnts{display:flex;flex-direction:column;gap:.7rem;margin:1.2rem 0}
+.cnt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.06)}
+.cnt span{flex:1;font-weight:700}.cnt b{min-width:36px;text-align:center;font-size:1.3rem}
+.cnt button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:var(--ink);font-size:1.3rem;font-weight:700;cursor:pointer}
+.dias{display:flex;flex-direction:column;gap:.55rem;margin-top:.8rem}
+.dia{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:.75rem .9rem;border-radius:16px;border:2px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer;font-family:inherit}
+.dia:hover{border-color:var(--hot)}
+.dia.barato{border-color:var(--ok);background:rgba(74,153,150,.16)}
+.dia.no{opacity:.45;cursor:default}
+.dia .dd{display:flex;flex-direction:column;align-items:center;min-width:54px;line-height:1.05}
+.dia .dd small{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.dia .dd b{font-size:1.5rem}
+.dia .di{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.dia .cum{font-size:.78rem;font-weight:700;color:#F37E21}
+.tur{display:flex;flex-wrap:wrap;gap:4px}.tur i{font-style:normal;font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line2)}
+.tur i.ok{border-color:var(--ok);color:var(--ink)}.tur i.ok:before{content:'✓ '}.tur i.x{opacity:.5;text-decoration:line-through}
+.dia .dp{text-align:right;display:flex;flex-direction:column;line-height:1.1}.dia .dp small{font-size:.68rem;color:var(--mute)}.dia .dp b{font-size:1.05rem}
+.semnav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1rem}
+.asis .slot.barato{border-color:var(--ok);background:rgba(74,153,150,.16)}
+.asis .slot.off{opacity:.45;cursor:default}
+.asis .slot .p small{font-size:.7rem;color:var(--mute);font-weight:500}
+.asis h3.sub{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:1.4rem 0 .6rem}
+.cmbs{display:flex;flex-direction:column;gap:.55rem}
+.cmb{display:flex;align-items:flex-start;gap:10px;padding:.85rem 1rem;border-radius:16px;border:2px solid var(--line2);background:rgba(255,255,255,.06);cursor:pointer}
+.cmb:has(input:checked){border-color:var(--hot);box-shadow:0 0 0 3px rgba(238,72,84,.25)}
+.cmb.barato{border-color:var(--ok)}
+.cmb.chico{opacity:.55}
+.cmb input{margin-top:4px;accent-color:var(--hot)}
+.cmb>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cmb .mn{font-size:.82rem}.cmb .rg{font-size:.8rem;font-weight:700;color:#F37E21}
+.cmb .p{text-align:right;font-weight:800;white-space:nowrap;display:flex;flex-direction:column}.cmb .p s{font-weight:500;font-size:.75rem;color:var(--mute)}
+.adcs{display:flex;flex-wrap:wrap;gap:.5rem}
+.adc{display:flex;flex-direction:column;align-items:flex-start;padding:.6rem .85rem;border-radius:14px;border:2px solid var(--line2);background:transparent;color:var(--ink);font-family:inherit;cursor:pointer;text-align:left}
+.adc small{font-size:.74rem;color:var(--mute)}
+.adc[aria-pressed=true]{border-color:var(--hot);background:rgba(238,72,84,.18)}.adc[aria-pressed=true] small{color:var(--ink)}
+.adc:disabled{border-color:var(--ok);cursor:default}.adc:disabled small{color:var(--ink)}
+.astot{margin:1.3rem 0 .8rem;padding:1rem 1.1rem;border-radius:16px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;gap:4px}
+.astot>div{display:flex;justify-content:space-between;gap:1rem}.astot .tt{border-top:1px solid var(--line2);padding-top:6px;margin-top:4px;font-size:1.15rem}
+.adres{margin-top:.6rem}
+.asis .tg{align-self:flex-start}
+
+/* hora de inicio dentro del turno */
+.horas{display:flex;flex-direction:column;gap:.5rem;padding:.6rem;border-radius:18px;border:2px solid var(--hot,#EE4854);background:rgba(238,72,84,.08)}
+.horas .slot{border:0;background:transparent;padding:.4rem .5rem}
+.horas>p{margin:0 .5rem}
+.hrs{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 .4rem}
+.hr{font:inherit;font-weight:700;font-size:1rem;padding:.6rem .9rem;border-radius:12px;border:2px solid var(--line2);background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer}
+.hr:hover{border-color:var(--hot,#EE4854);background:rgba(238,72,84,.2)}
+
+/* elegir salón (Quokka: Original, Selva y Park, cada uno con su color) */
+.salones{display:grid;gap:.8rem;margin-top:.4rem}
+.salon{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;padding:.7rem;border-radius:20px;border:2px solid var(--sc);background:rgba(255,255,255,.06);color:var(--ink);font-family:inherit;cursor:pointer;box-shadow:0 10px 26px -18px var(--sc)}
+.salon:active{transform:scale(.98)}
+.salon.sel{background:color-mix(in srgb,var(--sc) 22%,transparent)}
+.salon .si{flex:0 0 46%;max-width:220px;aspect-ratio:2.4/1;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.salon .si img{width:100%;height:100%;object-fit:contain;display:block}
+.salon b{font-size:1.05rem;line-height:1.2;border-left:5px solid var(--sc);padding-left:.6rem}
+.salchip{display:inline-block;margin:.7rem 0 0 .5rem;padding:.35rem .8rem;border-radius:999px;font-weight:700;font-size:.8rem;background:var(--sc);color:#fff;vertical-align:middle}
+.asteps.a7 span{font-size:.54rem;letter-spacing:.03em}

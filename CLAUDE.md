@@ -50,8 +50,11 @@ Revisado el 2026-12-10.
 
 - 2026-12-10 · Invitación nueva (la del molde de demo) con el logo y los colores de Quokka; título y vista al compartir con el nombre Quokka.
 
+- 2026-12-10 · Reservas nuevas (`reservar/`, motor del molde de demo con `"asistente": true`): primero se elige el salón (Original, Selva o Park, con su botón y su color) y después el asistente (cumple → invitados → día con precio → horario → combo → resumen), mostrando solo los horarios y combos de ese salón. Hora de inicio fija, como antes. Desde la página de combos («Reservar este combo») sigue entrando directo con el combo elegido. El pago total con descuento y los invitados extra aparecen porque están cargados en el panel (combos con 25% OFF y $20.000 por extra).
+
 **A medias**
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
+- Reservas: arriba sigue la dirección de Aguado 2280 aunque se elija Quokka Park.
 - Invitación: la dirección sale de la del panel (Aguado 2280), igual que antes; no cambia sola a Río Negro 1145 para los cumples de Quokka Park.
 - Cartel de suspendido: el archivo `estado-web.js` está en el repo, pero ninguna página lo carga.
