@@ -22,10 +22,11 @@ Dominio: **quokka.tuweeb.com** · repo `turnoxok/quokka4` · cliente `quokka4` e
 - `index.html` lo genera el editor: Ronaldo publica el 3D desde el admin de tuweeb → ficha del salón → editor → «Publicar en su web». **Eso reemplaza `index.html` entero.** Cualquier cambio hecho a mano en `index.html` se pierde en la próxima publicación (ya pasó: un botón de la barra se perdió así). Lo que tenga que quedar en la web va en el proyecto del editor o en archivos aparte (`tema.js`, páginas, `panel/`, `reservar/`), nunca solo a mano en `index.html`.
 - El editor del cliente es `editor.html` de este repo; su 3D guardado va adentro (`embedded-project-b64`).
 - Reservas y panel: usan la fábrica de tuweeb (`reservar/config.json` y `panel/config.json`, con `"cliente"`). Pagos, vencimientos y suspensión se manejan desde el admin de tuweeb (demo.tuweeb.com/admin).
-- El arreglo del contador de carga (piezas `bk-*` contadas y logo en `bk-*-logo`) llega a esta web la próxima vez que se publique el 3D desde el editor. Si después de publicar el contador se clava, avisar al máster.
+- **Armado automático** (`.github/workflows/armar.yml`, igual al de planetaninos): cada vez que el editor sube un `index.html` sin armar (con importmap), GitHub lo arma solo en unos minutos con las herramientas de `turnoxok/demo` (`app.js` + piezas `bk-*` comprimidas) y sube «Web armada (automático)». Arma siempre desde cero (borra los `bk-*` viejos). Mientras tanto la web sin armar no usa los `bk-*` (arreglo del 3D negro en `bkCargar` del motor de `editor.html`). Si el armado falla no sube nada y la web queda como estaba.
+- `tema-datos.json`: copia de la marca (nombre, colores, logo, dirección) para que la web abra al instante en la primera visita sin esperar a la fábrica (`tema.js`). Si cambia la marca en el admin, la web igual trae la nueva por atrás; conviene rehacer esta copia.
 
 ## Estado
-Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
+Revisado el 2026-12-10.
 
 **Anda**
 - 2026-11-27 · Web en quokka.tuweeb.com, con el 3D publicado desde el editor.
@@ -43,10 +44,9 @@ Revisado el 2026-11-29 (último cambio en el repo: 2026-11-27).
 - 2026-12-03 · Domicilios: Original y Selva en Aguado 2280; Quokka Park en Río Negro 1145 (Neuquén). En el mapa, el pie y la descripción para Google; el editor corrige solo los datos viejos al abrir el 3D. En el mapa los dos usan el logo de Quokka.
 - 2026-12-03 · Combos (PC): la foto de cada bloque de «Conocé Quokka» se ve centrada y el título y la descripción ya no quedan afuera.
 - 2026-11-27 · Acceso de encargada: ve solo cumples confirmados, marca listo y anota.
+- 2026-12-10 · Velocidad: armado automático después de publicar desde el editor, la web abre sin esperar al servidor (`tema-datos.json`, sin la pantalla de tuweeb), 3D comprimido y la carga se va apenas está lista la entrada. Armada una vez a mano: el botón «hs de juego» sigue en la barra y la carga muestra el logo de Quokka.
 
 **A medias**
-- 3D: el editor nuevo todavía no se publicó en la web; la web sigue con el 3D del 27/11.
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
-- Contador de carga: el arreglo todavía no está en esta web; llega cuando se publique el 3D desde el editor.
 - Cartel de suspendido: el archivo `estado-web.js` está en el repo, pero ninguna página lo carga.

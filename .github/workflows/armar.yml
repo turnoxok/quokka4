@@ -1,0 +1,82 @@
+# Arma la web del cliente sola después de cada «Publicar en su web» desde el editor.
+# El editor sube un index.html sin armar (lento): esto lo empaqueta con las herramientas de turnoxok/demo
+# (app.js propio + piezas bk-* del 3D de este cliente, comprimidas) y lo sube. Si algo falla no sube nada:
+# la web sigue andando como estaba. No corre en demo ni en pruebas (ahí el armado es a mano).
+name: Armar web
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: armar-web
+  cancel-in-progress: true
+jobs:
+  armar:
+    if: github.event.repository.name != 'demo' && github.event.repository.name != 'pruebas' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '(automático)')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Bajar la web
+        uses: actions/checkout@v4
+        with:
+          path: web
+      - name: ¿Hace falta armarla?
+        id: ver
+        run: |
+          if grep -q '<script type="importmap">\|<script type="module">' web/index.html; then echo "armar=si" >> "$GITHUB_OUTPUT"; else echo "Ya está armada: nada que hacer."; echo "armar=no" >> "$GITHUB_OUTPUT"; fi
+      - name: Bajar las herramientas (repo demo, solo lectura)
+        if: steps.ver.outputs.armar == 'si'
+        uses: actions/checkout@v4
+        with:
+          repository: turnoxok/demo
+          path: demo
+          sparse-checkout: herramientas
+      - uses: actions/setup-node@v4
+        if: steps.ver.outputs.armar == 'si'
+        with:
+          node-version: 22
+      - name: Instalar las librerías
+        if: steps.ver.outputs.armar == 'si'
+        run: |
+          mkdir -p /tmp/r3 && cd /tmp/r3 && npm init -y >/dev/null
+          npm i --no-audit --no-fund three@0.160.0 @react-three/fiber@8.17.10 @react-three/drei@9.114.3 @react-three/postprocessing@2.16.3 postprocessing@6.36.4 zustand@4.5.5 react@18.3.1 react-dom@18.3.1 lenis@1.1.18 @babel/standalone@7.25.6 esbuild playwright mp4-muxer
+          echo "import R from 'react'; globalThis.__React = R;" > setreact.js
+          echo "import D from 'react-dom'; globalThis.__ReactDOM = D;" > setdom.js
+          cp "$GITHUB_WORKSPACE/demo/herramientas/librerias.mjs" . && node librerias.mjs
+          cp -r "$GITHUB_WORKSPACE/demo/herramientas" /tmp/tools && ln -sfn /tmp/r3/node_modules /tmp/tools/node_modules
+          npx playwright install --with-deps chromium
+      - name: Armar
+        if: steps.ver.outputs.armar == 'si'
+        run: |
+          rsync -a --exclude .git web/ /tmp/w/
+          # se arma siempre desde cero: las piezas viejas no coinciden con el 3D recién publicado (dejaban todo negro)
+          rm -f /tmp/w/bk-*.json /tmp/w/bk-*.bin.gz
+          cp /tmp/w/index.html /tmp/export.html
+          (cd /tmp/w && nohup python3 -m http.server 8795 >/tmp/srv.log 2>&1 &)
+          sleep 2
+          cd /tmp/r3 && node /tmp/tools/empaquetar.mjs /tmp/export.html /tmp/w http://localhost:8795/ | tee /tmp/emp.log
+          for q in bk-lite bk-full; do
+            n=$(grep -oP "PIEZAS $q \K[0-9]+" /tmp/emp.log || echo 0)
+            if [ "${n:-0}" -le 0 ]; then echo "::error::$q salió con 0 formas: no subo nada"; exit 1; fi
+          done
+          ! grep -q '<script type="importmap">' /tmp/w/index.html
+      - name: Comprimir el 3D
+        if: steps.ver.outputs.armar == 'si'
+        run: |
+          node /tmp/tools/comprimir-bk.mjs /tmp/w || echo "::warning::No se pudo comprimir: se sube sin comprimir"
+      - name: Subir la web armada
+        if: steps.ver.outputs.armar == 'si'
+        run: |
+          cd web
+          cp /tmp/w/index.html /tmp/w/app.js /tmp/w/lenis.min.js .
+          rm -f bk-*.json bk-*.bin.gz && cp /tmp/w/bk-*.json /tmp/w/bk-*.bin.gz .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html app.js lenis.min.js bk-*
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git commit -m "Web armada (automático)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1

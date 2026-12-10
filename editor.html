@@ -4479,6 +4479,8 @@ window.__SVG_GEO = SVG_GEO;
 function bkUrl(u) { u = String(u || ""); if (u.slice(0, 5) !== "data:") return u; let h = 2166136261; u.split("").forEach(function (c) { h = Math.imul(h ^ c.charCodeAt(0), 16777619) &gt;&gt;&gt; 0; }); return "data:" + u.length + ":" + h.toString(36); }
 /* Baja un paquete de piezas ya armadas. "cuenta": sus bytes se muestran en el contador de carga. */
 function bkCargar(f, cuenta) {
+  /* recién publicado (sin armar): las piezas armadas son de la versión anterior y no coinciden; se usan solo en la web armada */
+  if (document.querySelector('script[type="importmap"]')) return Promise.reject(new Error("sin armar"));
   if (!BK_P[f]) {
     BK_P[f] = Promise.all([
       fetch("./bk-" + f + ".json").then((r) =&gt; { if (!r.ok) throw new Error("sin bk"); return r.json(); }),
@@ -4489,7 +4491,10 @@ function bkCargar(f, cuenta) {
 }
 function bakedSvgGeo(key, lite) {
   if (typeof OBJECTS === "undefined" || typeof DecompressionStream === "undefined" || !window.fetch) return Promise.resolve(null);
-  const t = lite ? "lite" : "full";
+  let t = lite ? "lite" : "full";
+  /* Si ya se está bajando (o se bajó) el otro paquete, se usa ese: así el 3D no se baja dos veces cuando la calidad cambia en medio de la carga. */
+  const otro = lite ? "full" : "lite";
+  if (!BK_P[t] &amp;&amp; BK_P[otro]) { t = otro; if (key) { const ks = String(key).split("|"); if (ks.length &gt; 4) { ks[4] = t === "lite" ? "1" : "0"; key = ks.join("|"); } } }
   /* El logo de la plantilla va en un paquete aparte (bk-*-logo): en las demos se reemplaza por el logo del salón y no se baja.
      Sitios armados antes de este cambio no tienen ese paquete: ahí se busca en el general, como siempre. */
   const main = bkCargar(t, true);
@@ -4499,13 +4504,30 @@ function bakedSvgGeo(key, lite) {
     const mk = t + "|" + key;
     if (BK_M[mk]) return BK_M[mk];
     const e = d.man[key];
-    const F = (x) =&gt; new Float32Array(d.buf, x[0], x[1]);
+    /* Piezas comprimidas (como hacen las webs 3D grandes): posiciones y UV en números de 16 bits ("q16") y normales en 8 bits ("q8"). Se ven igual y pesan mucho menos. */
+    const F = (x) =&gt; {
+      if (!x[2]) return new Float32Array(d.buf, x[0], x[1]);
+      const out = new Float32Array(x[1]);
+      if (x[2] === "q8") { const q = new Int8Array(d.buf, x[0], x[1]); for (let i = 0; i &lt; out.length; i++) out[i] = q[i] / 127; return out; }
+      if (x[2] !== "q16") return new Float32Array(d.buf, x[0], x[1]);
+      const u = new Uint8Array(d.buf, x[0], x[1] * 2), h = x[1], mn = x[3], ex = x[4], c = mn.length;   /* bytes separados en dos tiras (se comprimen mejor) */
+      for (let i = 0; i &lt; out.length; i++) { let v = u[i] | (u[h + i] &lt;&lt; 8); if (v &gt; 32767) v -= 65536; const k = i % c; out[i] = mn[k] + (v + 32767) / 65534 * ex[k]; }
+      return out;
+    };
+    /* Índices comprimidos ("dz"): diferencias entre uno y el siguiente, en 4 tiras de bytes. */
+    const I = (p) =&gt; {
+      const x = p.i, T = p.big ? Uint32Array : Uint16Array;
+      if (x[2] !== "dz") return new T(d.buf, x[0], x[1]);
+      const n = x[1], u = new Uint8Array(d.buf, x[0], n * 4), out = new T(n); let prev = 0;
+      for (let i = 0; i &lt; n; i++) { const z = (u[i] | (u[n + i] &lt;&lt; 8) | (u[2 * n + i] &lt;&lt; 16) | (u[3 * n + i] &lt;&lt; 24)) &gt;&gt;&gt; 0; prev += (z &gt;&gt;&gt; 1) ^ -(z &amp; 1); out[i] = prev; }
+      return out;
+    };
     const parts = e.parts.map((p) =&gt; {
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(F(p.p), 3));
       if (p.n) g.setAttribute("normal", new THREE.BufferAttribute(F(p.n), 3));
       if (p.u) g.setAttribute("uv", new THREE.BufferAttribute(F(p.u), 2));
-      if (p.i) g.setIndex(new THREE.BufferAttribute(p.big ? new Uint32Array(d.buf, p.i[0], p.i[1]) : new Uint16Array(d.buf, p.i[0], p.i[1]), 1));
+      if (p.i) g.setIndex(new THREE.BufferAttribute(I(p), 1));
       return { shapes: [], color: new THREE.Color(p.c[0], p.c[1], p.c[2]), geo: g };
     });
     const o = { parts, aspect: e.asp }; if (e.rev) o.rev = true;
@@ -5734,6 +5756,7 @@ function WarmUp() {
       const now = performance.now(), el = now - t0;
       if (roll) {
         /* recorrido previo de todas las poses detrás del loader: así cada estado (luces, sombras, fades) ya se usó una vez antes de que scrollees */
+        if (window.__ldrSale || !document.querySelector(".ldr")) { endRoll(); return; }   /* el cargador ya se fue: no se recorre a la vista */
         roll.f++;
         window.__wbRoll = Math.min(1, Math.floor(roll.f / 2) / STEPS);
         if (roll.f &gt; STEPS * 2 + 2 || now - roll.t0 &gt; 9000) endRoll();
@@ -5756,7 +5779,7 @@ function WarmUp() {
           if (batch.length) warm(batch);
           window.__wbWarmP = 1 - queue.length / Math.max(1, scene.children.length);
           if (!queue.length) { while (forceUpload(12)) { /* hasta subir todo */ }
-            if (IS_TOUCH_DEVICE) fin(); else roll = { f: 0, t0: now }; }
+            if (IS_TOUCH_DEVICE || window.__ldrSale || !document.querySelector(".ldr")) fin(); else roll = { f: 0, t0: now }; }
         }
       } else if (now - lastScan &gt; 400) {
         /* objetos que se armaron después (SVG lentos de bajar o de armar): se calientan apenas aparecen */
@@ -7551,7 +7574,7 @@ function LoaderOverlay({ cfg, simulate, contained, onDone, onClose }) {
         .then(() =&gt; { fontsOk = true; });
     }
     const minMs = simulate ? 1800 : 600;   // piso fijo y corto: el cargador sigue la carga real; solo evita un parpadeo si todo llega de una
-    const ZOOM_MS = (ctl && ctl.exit) ? 1300 : 600;
+    const ZOOM_MS = (ctl && ctl.exit) ? 750 : 450;
     const tick = (now) =&gt; {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -7565,27 +7588,28 @@ function LoaderOverlay({ cfg, simulate, contained, onDone, onClose }) {
       if (!simulate &amp;&amp; L.total &gt; 0) {
         /* el 99% eterno: la barra ahora también cuenta el armado de los objetos 3D y el calentamiento de la GPU (60% descarga / 40% armado) */
         const st0 = window.__wbStarted || 0;
-        const bf = window.__wbWarm ? 1 : (st0 &gt; 0 ? (1 - (window.__wbPend || 0) / st0) * 0.5 : 0) + (window.__wbWarmP || 0) * 0.5;
+        /* el cargador se va apenas las piezas están armadas; el precalentado del resto sigue por atrás mientras miran la entrada */
+        const bf = window.__wbWarm ? 1 : (st0 &gt; 0 ? (1 - (window.__wbPend || 0) / st0) : 0);
         /* la descarga de las piezas 3D ya armadas también es descarga: mitad modelos, mitad piezas (con sus bytes reales) */
         if (BK &amp;&amp; !BK.fin) target = target * 0.5 + 50 * (BK.tot &gt; 0 ? Math.min(1, BK.got / BK.tot) : 0);
         target = target * 0.6 + 40 * Math.min(1, bf);
-        if (target &gt; 99.5 &amp;&amp; !(window.__wbWarm &amp;&amp; L.progress &gt;= 100)) target = 99.5;
+        if (target &gt; 99.5 &amp;&amp; !(L.progress &gt;= 100)) target = 99.5;
       }
       tmax = Math.max(tmax, target); target = tmax;
       target = Math.min(target, (el / minMs) * 100);
       const loaded = simulate ? el &gt;= minMs : (L.total &gt; 0 ? L.progress &gt;= 100 &amp;&amp; !L.active : (el &gt; 3500 &amp;&amp; ((window.__wbStarted || 0) &gt; 0 || !expectSvg || el &gt; 25000)));
       /* el logo no se va hasta que los objetos 3D (SVG extruidos) terminaron de armarse: antes aparecían recién después del loader */
-      const built = simulate || (el &gt; 15000 &amp;&amp; stalled) || el &gt; 60000 || (((window.__wbStarted || 0) &gt; 0 || (el &gt; 6000 &amp;&amp; (!expectSvg || el &gt; 25000))) &amp;&amp; (window.__wbPend || 0) === 0 &amp;&amp; (window.__wbWarm || ((el &gt; 13000 &amp;&amp; stalled) || el &gt; 60000)));
+      const built = simulate || (el &gt; 15000 &amp;&amp; stalled) || el &gt; 60000 || (((window.__wbStarted || 0) &gt; 0 || (el &gt; 6000 &amp;&amp; (!expectSvg || el &gt; 25000))) &amp;&amp; (window.__wbPend || 0) === 0);
       if (loaded &amp;&amp; built &amp;&amp; fontsOk &amp;&amp; target &gt;= 99.9) { if (!okSince) okSince = now; } else okSince = 0;
       if (!finishAt &amp;&amp; ((okSince &amp;&amp; now - okSince &gt; (simulate ? 0 : 200)) || (el &gt; 14000 &amp;&amp; stalled) || el &gt; 60000)) finishAt = now;
-      if (finishAt) target = 100;
+      if (finishAt) { target = 100; if (!simulate) window.__ldrSale = true; }
       shown += (target - shown) * (1 - Math.exp(-dt * (finishAt ? 14 : 5)));
       const disp = finishAt ? Math.round(shown) : Math.min(99, Math.floor(shown));
       if (numRef.current) numRef.current.textContent = String(disp).padStart(3, "0");
       if (ctl) ctl.setDraw(Math.min(1, shown / 100));
       if (numRef.current) numRef.current.classList.toggle("ldr__wait", !finishAt &amp;&amp; shown &gt; 97);
       if (fx) fx.update(finishAt &amp;&amp; shown &gt; 99.4 ? 100 : shown, disp);
-      if (finishAt &amp;&amp; !exitStart &amp;&amp; now - finishAt &gt; 200) exitStart = now; // se queda un instante en 100 y recién ahí hace zoom
+      if (finishAt &amp;&amp; !exitStart &amp;&amp; now - finishAt &gt; 80) exitStart = now; // se queda un instante en 100 y recién ahí hace zoom
       if (exitStart &amp;&amp; fx) {
         const xf = Math.min(1, (now - exitStart) / LDR_FX_EXIT_MS);
         fx.exit(xf);
@@ -8189,7 +8213,7 @@ function App() {
 
 </textarea>
 
-<script src="./tema.js?v=55"></script>
+<script src="./tema.js?v=56"></script>
 <script type="importmap">
 {
   "imports": {
@@ -10286,27 +10310,28 @@ function LoaderOverlay({ cfg, simulate, contained, onDone, onClose }) {
       if (!simulate && L.total > 0) {
         /* el 99% eterno: la barra ahora también cuenta el armado de los objetos 3D y el calentamiento de la GPU (60% descarga / 40% armado) */
         const st0 = window.__wbStarted || 0;
-        const bf = window.__wbWarm ? 1 : (st0 > 0 ? (1 - (window.__wbPend || 0) / st0) * 0.5 : 0) + (window.__wbWarmP || 0) * 0.5;
+        /* el cargador se va apenas las piezas están armadas; el precalentado del resto sigue por atrás mientras miran la entrada */
+        const bf = window.__wbWarm ? 1 : (st0 > 0 ? (1 - (window.__wbPend || 0) / st0) : 0);
         /* la descarga de las piezas 3D ya armadas también es descarga: mitad modelos, mitad piezas (con sus bytes reales) */
         if (BK && !BK.fin) target = target * 0.5 + 50 * (BK.tot > 0 ? Math.min(1, BK.got / BK.tot) : 0);
         target = target * 0.6 + 40 * Math.min(1, bf);
-        if (target > 99.5 && !(window.__wbWarm && L.progress >= 100)) target = 99.5;
+        if (target > 99.5 && !(L.progress >= 100)) target = 99.5;
       }
       tmax = Math.max(tmax, target); target = tmax;
       target = Math.min(target, (el / minMs) * 100);
       const loaded = simulate ? el >= minMs : (L.total > 0 ? L.progress >= 100 && !L.active : (el > 3500 && ((window.__wbStarted || 0) > 0 || !expectSvg || el > 25000)));
       /* el logo no se va hasta que los objetos 3D (SVG extruidos) terminaron de armarse: antes aparecían recién después del loader */
-      const built = simulate || (el > 15000 && stalled) || el > 60000 || (((window.__wbStarted || 0) > 0 || (el > 6000 && (!expectSvg || el > 25000))) && (window.__wbPend || 0) === 0 && (window.__wbWarm || ((el > 13000 && stalled) || el > 60000)));
+      const built = simulate || (el > 15000 && stalled) || el > 60000 || (((window.__wbStarted || 0) > 0 || (el > 6000 && (!expectSvg || el > 25000))) && (window.__wbPend || 0) === 0);
       if (loaded && built && fontsOk && target >= 99.9) { if (!okSince) okSince = now; } else okSince = 0;
       if (!finishAt && ((okSince && now - okSince > (simulate ? 0 : 200)) || (el > 14000 && stalled) || el > 60000)) finishAt = now;
-      if (finishAt) target = 100;
+      if (finishAt) { target = 100; if (!simulate) window.__ldrSale = true; }
       shown += (target - shown) * (1 - Math.exp(-dt * (finishAt ? 14 : 5)));
       const disp = finishAt ? Math.round(shown) : Math.min(99, Math.floor(shown));
       if (numRef.current) numRef.current.textContent = String(disp).padStart(3, "0");
       if (ctl) ctl.setDraw(Math.min(1, shown / 100));
       if (numRef.current) numRef.current.classList.toggle("ldr__wait", !finishAt && shown > 97);
       if (fx) fx.update(finishAt && shown > 99.4 ? 100 : shown, disp);
-      if (finishAt && !exitStart && now - finishAt > 200) exitStart = now; // se queda un instante en 100 y recién ahí hace zoom
+      if (finishAt && !exitStart && now - finishAt > 80) exitStart = now; // se queda un instante en 100 y recién ahí hace zoom
       if (exitStart && fx) {
         const xf = Math.min(1, (now - exitStart) / LDR_FX_EXIT_MS);
         fx.exit(xf);
