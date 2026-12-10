@@ -122,3 +122,6 @@ h3.sec{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(-
 #tema-reloj{font-size:10.5px!important}
 #tema-cinta a{font-size:10px!important;padding:0 8px!important;white-space:nowrap}
 @media(max-width:400px){.weeb-back{padding:0 11px;font-size:.78rem}#tema-cinta{max-width:calc(100vw - 148px)!important}#tema-cinta button{display:none!important}}
+/* Quokka: fondo del panel #203258 (pedido de Ronaldo) */
+html,html body{background:#203258!important}
+html body::before{display:none}
