@@ -26,7 +26,7 @@ Dominio: **quokka.tuweeb.com** · repo `turnoxok/quokka4` · cliente `quokka4` e
 - `tema-datos.json`: copia de la marca (nombre, colores, logo, dirección) para que la web abra al instante en la primera visita sin esperar a la fábrica (`tema.js`). Si cambia la marca en el admin, la web igual trae la nueva por atrás; conviene rehacer esta copia.
 
 ## Estado
-Revisado el 2026-12-10.
+Revisado el 2026-12-14.
 
 **Anda**
 - 2026-11-27 · Web en quokka.tuweeb.com, con el 3D publicado desde el editor.
@@ -60,6 +60,9 @@ Revisado el 2026-12-10.
 
 - 2026-12-10 · Panel · Reservas: el botón + queda siempre flotante abajo a la derecha (arriba de «Inicio» en el celu, también en la compu). En Cumples carga una reserva de cumple; en hs de juego carga una reserva de hs de juego (horario abierto con mesas libres, nombre, WhatsApp, mail, niños, adultos y si ya pagó: efectivo, transferencia o «paga en el lugar»). Usa la misma reserva que la página de hs de juego y después marca el pago con `admin.juegoPago` (con 0 si paga en el lugar, así no vence a los 15 minutos). A la familia le llega el mail de la página. Estado «Falta cobrar» si está confirmada sin pagar todo.
 - 2026-12-10 · Panel · Reservas: al tocar la solapa hs de juego se ve un cargador y no se puede apretar dos veces; la lista queda guardada y la próxima vez abre al instante.
+
+- 2026-12-14 · Combos reales de Quokka Park (cargados en el panel): Combo 1 = Combo 2 de Original $1.500.000; Combo 2 = Combo 3 de Original $1.800.000; Combo 3 = Combo 4 de Original $2.000.000; Combo 4 = Combo 4 de Original + nuggets y licuados para los niños $2.150.000. Todos con «Incluye medias antideslizantes para los niños». Original es la referencia de los combos. Siguen 30 niños + 30 adultos, seña 50% y 25% OFF pagando todo.
+- 2026-12-14 · Panel · Combos: al editar un combo ya no se borran los niños y adultos que incluye.
 
 **A medias**
 - Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
