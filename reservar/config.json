@@ -25,5 +25,17 @@
   "S1727bb24c5": "#03ad55",
   "S5ad0e1f39b": "#F26624"
  },
- "asistente": true
+ "asistente": true,
+ "tarjetas": [
+  {
+   "clave": "confiable",
+   "nombre": "Tarjeta Confiable BPN",
+   "cuotas": 6
+  },
+  {
+   "clave": "visamaster",
+   "nombre": "Visa o Mastercard BPN",
+   "cuotas": 3
+  }
+ ]
 }
