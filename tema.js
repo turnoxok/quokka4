@@ -222,3 +222,6 @@ aplicar();
 /* si la marca de la demo llega tarde (primera visita), se aplica apenas llega */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){T.listo.then(function(){if(!T.__ok){T.__ok=1;listo()}})});else T.listo.then(function(){if(!T.__ok){T.__ok=1;listo()}});
 })();
+
+/* Promo BPN: flyer al entrar a la portada (promo.js) */
+(function(){var p=location.pathname;if(/\/(index\.html)?$/.test(p)&&!/\/(panel|reservar|hs-de-juego)\//.test(p)&&!/editor/.test(p)){var s=document.createElement('script');s.src='./promo.js?v=1';s.defer=true;(document.head||document.documentElement).appendChild(s)}})();
