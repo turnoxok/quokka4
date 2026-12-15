@@ -139,12 +139,14 @@ const barra = n => { const L = ['Combo', 'Tu fiesta', 'Día', 'Horario', 'Resume
 const multiSal = () => (S.pub.salones || []).length > 1;
 const salonNom = id => ((S.pub.salones || []).find(x => x.id === id) || {}).nombre || '';
 const okSal = s => !A.salon || !s || s.salonId === A.salon;
+/* etiqueta NUEVO de Quokka Park; «Abre el 12 de febrero» se ve hasta esa fecha */
+const NUEVO_PARK = n => /park/i.test(n || '') ? h('span', { class: 'nuevo' }, 'NUEVO' + (new Date().toISOString().slice(0, 10) < '2027-02-12' ? ' · Abre el 12 de febrero' : '')) : '';
 const SAL_IMG = [[/original/i, '../assets/marca/boton-original.webp', '#ffffff'], [/selva/i, '../assets/marca/boton-selva.webp', '#ffffff'], [/park/i, '../assets/marca/boton-park2.webp', '#78a3cf']];
 function asisSalon() {
   const card = x => { const c = colorDe(x.id) || 'var(--ac)', im = SAL_IMG.find(z => z[0].test(x.nombre || ''));
     return h('button', { type: 'button', class: 'salon' + (A.salon === x.id ? ' sel' : ''), style: '--sc:' + c, onclick: () => { if (A.salon !== x.id) { A.salon = x.id; A.ini = ''; A.fecha = ''; A.slot = null; A.plan = null; } asisCombos(); } },
       im ? h('span', { class: 'si', style: 'background:' + im[2] }, h('img', { src: im[1], alt: '' })) : '',
-      h('b', null, x.nombre)); };
+      h('b', null, x.nombre), NUEVO_PARK(x.nombre)); };
   asPagina(0, h('h2', { class: 'asT' }, '¿En qué salón festejás?'), h('p', { class: 'muted' }, 'Elegí el salón y te mostramos sus combos, días y horarios.'), h('div', { class: 'salones' }, (S.pub.salones || []).map(card)));
 }
 const asPagina = (n, ...c) => $('#app').replaceChildren(h('div', { class: 'page asis' }, cabecera(), barra(n), ...c, firma()));
@@ -255,8 +257,8 @@ function formulario(error) {
     if (c0) modoBox.querySelectorAll('.m-tjt').forEach(b => { const t = (S.cfg.tarjetas || []).find(x => x.clave === b.dataset.c); b.textContent = t.nombre + ': ' + t.cuotas + ' cuotas sin interés de ' + money(Math.ceil(c0.precio / t.cuotas)); });
     if (!conDesc && S.pagoTotal) S.pagoTotal = false;
     if (!S.pagoTotal && !S.tarjeta) { const r0 = modoBox.querySelector('input[value=sena]'); if (r0) r0.checked = true; }
-    if (conDesc) { modoBox.querySelector('.m-sena').textContent = 'Reservar con seña de ' + money(c0.sena); modoBox.querySelector('.m-total').textContent = 'Pagar todo ahora: ' + money(Math.round(c0.precio * (100 - dsc) / 100)) + ' (' + dsc + '% OFF)'; }
-    totEl.textContent = c ? (tj ? 'Total ' + money(c.precio) + ' · ' + tj.cuotas + ' cuotas sin interés de ' + money(Math.ceil(c.precio / tj.cuotas)) + ' con ' + tj.nombre : tot != null ? 'Total ' + money(c.precio) + ' · ' + dsc + '% OFF por pago total (antes ' + money(c0.precio) + ')' : 'Total ' + money(c.precio) + (c.sena > 0 ? ' · Seña ' + money(c.sena) : ' · Sin seña')) : 'Elegí un plan para ver el precio'; if (c && ex > 0) totEl.textContent += ' · incluye ' + money(ex) + ' de invitados extra';
+    if (conDesc) { modoBox.querySelector('.m-sena').textContent = 'Reservar con seña de ' + money(c0.sena); modoBox.querySelector('.m-total').textContent = 'Pago total en efectivo: ' + money(Math.round(c0.precio * (100 - dsc) / 100)) + ' (' + dsc + '% OFF)'; }
+    totEl.textContent = c ? (tj ? 'Total ' + money(c.precio) + ' · ' + tj.cuotas + ' cuotas sin interés de ' + money(Math.ceil(c.precio / tj.cuotas)) + ' con ' + tj.nombre : tot != null ? 'Total ' + money(c.precio) + ' · ' + dsc + '% OFF por pago total en efectivo (antes ' + money(c0.precio) + ')' : 'Total ' + money(c.precio) + (c.sena > 0 ? ' · Seña ' + money(c.sena) : ' · Sin seña')) : 'Elegí un plan para ver el precio'; if (c && ex > 0) totEl.textContent += ' · incluye ' + money(ex) + ' de invitados extra';
     const sn = c ? c.sena : 0; payBox.hidden = !(sn > 0 && metodos.length); payBox.querySelector('.lbl').textContent = (tot != null ? 'Cómo querés pagar los ' : 'Cómo querés pagar la seña de ') + money(sn);
     goBtn.textContent = !c ? 'Elegí un plan' : tj ? 'Reservar' : sn > 0 ? (tot != null ? 'Reservar y pagar todo' : 'Reservar y pagar la seña') : 'Confirmar reserva';
   };
