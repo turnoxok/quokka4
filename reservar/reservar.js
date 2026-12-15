@@ -17,7 +17,9 @@ function h(tag, props, ...kids) {
 }
 const S = { cfg: null, pub: null, mes: '', disp: null, fecha: '', slot: null, cache: {} };
 /* Disponibilidad por mes: se guarda 60 s y se pide en segundo plano el mes de al lado, así cambiar de mes es instantáneo. */
-function dispMes(mes) { const c = S.cache[mes]; if (c && Date.now() - c.t < 60000) return c.p; const p = llamar('disponibilidad', { mes }); S.cache[mes] = { t: Date.now(), p }; p.catch(() => { if (S.cache[mes] && S.cache[mes].p === p) delete S.cache[mes]; }); return p; }
+/* Tope por meses enteros (config "mesesHastaFin"): se puede reservar hasta el último día del mes actual + N (ej. en diciembre con 5: hasta fin de mayo). */
+function topeMeses(d) { const n = Number(S.cfg && S.cfg.mesesHastaFin) || 0; if (!n || !d || !d.hoy) return d; const y = +d.hoy.slice(0, 4), m = +d.hoy.slice(5, 7) - 1 + n, f = new Date(Date.UTC(y, m + 1, 0)), tope = f.toISOString().slice(0, 10); if (!d.hasta || d.hasta > tope) d.hasta = tope; if (d.dias) Object.keys(d.dias).forEach(k => { if (k > tope) d.dias[k] = []; }); return d; }
+function dispMes(mes) { const c = S.cache[mes]; if (c && Date.now() - c.t < 60000) return c.p; const p = llamar('disponibilidad', { mes }).then(topeMeses); S.cache[mes] = { t: Date.now(), p }; p.catch(() => { if (S.cache[mes] && S.cache[mes].p === p) delete S.cache[mes]; }); return p; }
 async function fetchSeguro(url, opts) { if (window.TEMA && TEMA.demoId && !TEMA.cliente) { if (!window.DEMO_BACKEND) throw new Error('No se pudo iniciar la web. Recargá la página.'); return DEMO_BACKEND.fetch(url, opts); } const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000); try { return await fetch(url, { ...(opts || {}), signal: ctl.signal }); } catch (e) { throw new Error(e && e.name === 'AbortError' ? 'Está tardando demasiado. Probá de nuevo en un momento.' : 'No hay conexión. Revisá tu internet y probá de nuevo.'); } finally { clearTimeout(tm); } }
 async function llamar(action, data, post) {
   if (/PENDIENTE/.test(S.cfg.api || '')) throw new Error((S.cfg.demoAviso) || 'Demostración: las reservas se activan cuando se conecta la hoja de cálculo del salón.');
