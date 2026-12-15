@@ -72,8 +72,9 @@ Revisado el 2026-12-14.
 - 2026-12-14 · Reservas: se borraron de la planilla (hoja Reservas, sus Pagos y su anotación) las 68 de prueba y EJEMPLO. Hay copia automática del 14/12 a las 3:15 («Reservas · Quokka4 (quokka4) · backup 2026-12-14» en Drive).
 - 2026-12-14 · 28 reservas reales cargadas desde el panel (dic 2026 a jun 2027), confirmadas, con el precio del combo y sin pagos. Las que no decían salón van a Original. Los horarios distintos tienen un turno especial solo para ese día («Horario especial»): 14/1 Original y Selva 18:30-21, 16/1 16-21, 23/1 18:30-21:30 (Maui), 27/1 17-19:30, 6/2 18:30-21, 21/2 18:30-21, 9/3 17-19:30. Los turnos normales que se pisan quedan ocupados solos (no hizo falta bloquear).
 
+- 2026-12-14 · Sistema limpio: se borraron de la planilla todas las hs de juego de prueba y EJEMPLO (horarios y reservas), todos los movimientos de caja (ingresos de hs de juego y gastos de EJEMPLO) y los bloqueos viejos o de EJEMPLO. Quedan los bloqueos del 14/12 y el del 18/12 Original 14:30 (los cargaron ellos), los combos, turnos, textos de «Cumples que vuelven» y Mi web. Caja de diciembre en 0 con $10.230.000 por cobrar de las reservas reales.
+
 **A medias**
-- Datos de EJEMPLO que quedan: hs de juego de Park (12 y 13 de diciembre) y gastos en la caja; dicen «EJEMPLO». Las reservas de cumples de ejemplo ya se borraron.
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Reservas: arriba sigue la dirección de Aguado 2280 aunque se elija Quokka Park.
