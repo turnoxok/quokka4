@@ -73,6 +73,7 @@ Revisado el 2026-12-14.
 - 2026-12-14 · 28 reservas reales cargadas desde el panel (dic 2026 a jun 2027), confirmadas, con el precio del combo y sin pagos. Las que no decían salón van a Original. Los horarios distintos tienen un turno especial solo para ese día («Horario especial»): 14/1 Original y Selva 18:30-21, 16/1 16-21, 23/1 18:30-21:30 (Maui), 27/1 17-19:30, 6/2 18:30-21, 21/2 18:30-21, 9/3 17-19:30. Los turnos normales que se pisan quedan ocupados solos (no hizo falta bloquear).
 
 - 2026-12-14 · Sistema limpio: se borraron de la planilla todas las hs de juego de prueba y EJEMPLO (horarios y reservas), todos los movimientos de caja (ingresos de hs de juego y gastos de EJEMPLO) y todos los bloqueos (sin ninguno). Quedan los combos, turnos, textos de «Cumples que vuelven» y Mi web. Caja de diciembre en 0 con $10.230.000 por cobrar de las reservas reales.
+- 2026-12-14 · Portal 3D de Quokka Selva (de Tripo) achicado de 144 MB a 4,3 MB (150 mil caras, misma textura) en `assets/models/quokka-selva-portal.glb`, listo para usar en el editor.
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
