@@ -74,6 +74,7 @@ Revisado el 2026-12-14.
 
 - 2026-12-14 · Sistema limpio: se borraron de la planilla todas las hs de juego de prueba y EJEMPLO (horarios y reservas), todos los movimientos de caja (ingresos de hs de juego y gastos de EJEMPLO) y todos los bloqueos (sin ninguno). Quedan los combos, turnos, textos de «Cumples que vuelven» y Mi web. Caja de diciembre en 0 con $10.230.000 por cobrar de las reservas reales.
 - 2026-12-14 · Portal 3D de Quokka Selva (de Tripo) achicado de 144 MB a 4,3 MB (150 mil caras, misma textura) en `assets/models/quokka-selva-portal.glb`, listo para usar en el editor.
+- 2026-12-15 · Editor: se sumaron piezas del 3D de Planeta Niños en la carpeta «Traído de Planeta Niños», cada conjunto agrupado para moverlo o girarlo entero: lomas de pasto, matas, piedras de orilla, puente y lago, castillo, tótem, mesa con sombrilla y banco, torre mirador y desembarco, globo aerostático, rayuela, metegol y 1 bandera (con el logo de Quokka). Quedan en el mismo lugar que en Planeta Niños; se ven en la web recién cuando Ronaldo publique el 3D.
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
