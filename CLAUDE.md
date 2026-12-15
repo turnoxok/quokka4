@@ -79,6 +79,8 @@ Revisado el 2026-12-14.
 - 2026-12-15 · Quokka Park abre el 12/2/2027: sus 5 turnos valen desde esa fecha (panel) y lleva la etiqueta naranja «NUEVO · Abre el 12 de febrero» en el botón de planes, en el título «Combos de Quokka Park» y en el paso 1 de reservas (desde el 12/2 dice solo «NUEVO»).
 - 2026-12-15 · Descuento del 10% = en efectivo: en el resumen de reservas dice «Pago total en efectivo: $… (10% OFF)» y en el panel el campo del combo dice «Descuento si paga todo junto en efectivo». Los 12 combos ya estaban en 10%.
 - 2026-12-15 · Casita del árbol de Quokka Selva (de Tripo) achicada de 184 MB a 5,9 MB (150 mil caras) en `assets/models/quokka-selva-casita.glb`, agregada al editor como «Casita del árbol Selva» (del otro lado del portal).
+- 2026-12-15 · Combo 2 de Original y Selva y Combo 1 de Park (panel): «Salón + comida y bebida para los niños… pensados para los 30 chicos. Los adultos pueden traer lo que prefieran para ellos.» Se ve igual en planes y reservas.
+- 2026-12-15 · Planes: las 4 fotos de «Conocé Quokka» (contenido «detalle») tienen título y descripción (mesas, mesa principal, toboganes, rincón de los más chiquitos). Preguntas frecuentes: «¿Cómo se paga?» con 10% en efectivo y tarjetas BPN; nuevas: anticipación (5 meses), dónde están los salones y cuándo abre Park.
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
