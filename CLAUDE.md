@@ -84,6 +84,7 @@ Revisado el 2026-12-14.
 - 2026-12-15 · Link de la reserva (WhatsApp desde el panel y mails): ahora es https://quokka.tuweeb.com/reservar/?codigo=… (antes salía turnoxok.github.io/quokka4). Es el ajuste `urlReservas` de la fábrica.
 - 2026-12-15 · Vegetación de la selva (palmeras, plantas y piedras, de Tripo) achicada de 191 MB a 4,6 MB (150 mil caras) en `assets/models/quokka-selva-vegetacion.glb`; Ronaldo la agrega él al 3D.
 - 2026-12-15 · Sumados al 3D de Ronaldo (su .json del 15/12 19:37, devuelto para abrir con Archivo → «Abrir .json»), carpeta «Hamacas, cancha y portal», traídos de demo: Hamacas (hamacas gemelas + su pasto), Cancha de fútbol (líneas, 2 arcos, pelota) y Portal con plataforma (Pórtico de tres cintas con globos + Medallón de bienvenida). Mismas posiciones que en demo. Copia también en `editor.html`.
+- 2026-12-15 · Piso torcido en la web: la forma «piso» tenía guardado un giro (inclinación -16,7° y giro Z 55°) que el editor no muestra en las formas pero la web sí aplica. Se pusieron en 0 en todas las poses (json devuelto a Ronaldo para abrir, guardar en la ficha y publicar).
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
