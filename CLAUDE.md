@@ -78,7 +78,7 @@ Revisado el 2026-12-14.
 - 2026-12-15 · Reservas: se puede reservar hasta fin del mes actual + 5 (en diciembre hasta mayo, en enero hasta junio) en los 3 salones (`reservar/config.json` → `mesesHastaFin: 5`, recorta lo que trae la fábrica). En el panel, Ajustes → «Hasta cuántos meses antes» tiene que quedar en 6 (si baja a 5 corta a mitad de mes).
 - 2026-12-15 · Quokka Park abre el 12/2/2027: sus 5 turnos valen desde esa fecha (panel) y lleva la etiqueta naranja «NUEVO · Abre el 12 de febrero» en el botón de planes, en el título «Combos de Quokka Park» y en el paso 1 de reservas (desde el 12/2 dice solo «NUEVO»).
 - 2026-12-15 · Descuento del 10% = en efectivo: en el resumen de reservas dice «Pago total en efectivo: $… (10% OFF)» y en el panel el campo del combo dice «Descuento si paga todo junto en efectivo». Los 12 combos ya estaban en 10%.
-- 2026-12-15 · Casita del árbol de Quokka Selva (de Tripo) achicada de 184 MB a 5,9 MB (150 mil caras) en `assets/models/quokka-selva-casita.glb`.
+- 2026-12-15 · Casita del árbol de Quokka Selva (de Tripo) achicada de 184 MB a 5,9 MB (150 mil caras) en `assets/models/quokka-selva-casita.glb`, agregada al editor como «Casita del árbol Selva» (del otro lado del portal).
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
