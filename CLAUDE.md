@@ -69,8 +69,12 @@ Revisado el 2026-12-14.
 - 2026-12-14 · Reservas · Resumen: además de seña y pago total 10% OFF, opciones «Tarjeta Confiable BPN: 6 cuotas sin interés» y «Visa o Mastercard BPN: 3 cuotas sin interés» (siempre visibles; `reservar/config.json` → `tarjetas`). Con tarjeta: total sin descuento, el botón dice «Reservar», la reserva lleva en la nota «Pago con tarjeta: … en N cuotas sin interés» y la página final es corta: botón «Enviar por WhatsApp» con toda la reserva (código, salón, fecha, combo, cumpleañero, extras, total, cuotas y tarjeta) para que Constanza mande el link de pago. Ojo: para la fábrica queda como pendiente por transferencia (guarda la fecha 24 hs y el mail automático habla de transferencia); hay que registrar el pago antes de que venza.
 - 2026-12-14 · Panel: medio de pago «Tarjeta de crédito» al registrar pagos de cumples (sale elegido solo si la reserva dice «Pago con tarjeta») y en la caja figura «tarjeta de crédito».
 
+- 2026-12-14 · Reservas: se borraron de la planilla (hoja Reservas, sus Pagos y su anotación) las 68 de prueba y EJEMPLO. Hay copia automática del 14/12 a las 3:15 («Reservas · Quokka4 (quokka4) · backup 2026-12-14» en Drive).
+- 2026-12-14 · 28 reservas reales cargadas desde el panel (dic 2026 a jun 2027), confirmadas, con el precio del combo y sin pagos. Las que no decían salón van a Original. Los horarios distintos tienen un turno especial solo para ese día («Horario especial»): 14/1 Original y Selva 18:30-21, 16/1 16-21, 23/1 18:30-21:30 (Maui), 27/1 17-19:30, 6/2 18:30-21, 21/2 18:30-21, 9/3 17-19:30. Los turnos normales que se pisan quedan ocupados solos (no hizo falta bloquear).
+
 **A medias**
-- Datos de EJEMPLO en diciembre 2026 (reservas, pagos, hs de juego de Park el 12 y 13, gastos): todos dicen «EJEMPLO» en el nombre o la nota. Borrarlos antes de que Quokka use el sistema en serio.
+- Datos de EJEMPLO que quedan: hs de juego de Park (12 y 13 de diciembre) y gastos en la caja; dicen «EJEMPLO». Las reservas de cumples de ejemplo ya se borraron.
+- Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Reservas: arriba sigue la dirección de Aguado 2280 aunque se elija Quokka Park.
 - Invitación: la dirección sale de la del panel (Aguado 2280), igual que antes; no cambia sola a Río Negro 1145 para los cumples de Quokka Park.
