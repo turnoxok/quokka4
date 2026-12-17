@@ -89,6 +89,7 @@ Revisado el 2026-12-14.
 - 2026-12-16 · 3D repintado con la paleta (violetas → azul #3257A7, rosas → #E69AC3, celestes → #74A0CF, ámbar → #FFCD04, verdes → #216935; blancos, grises y maderas quedan). No se tocaron personajes, modelos (portal, casita, selva) ni logos. Torta de Atípico (159 piezas) en el grupo «Torta», en el punto cero, con colores de la paleta. Json devuelto para «Subir un .json nuevo» en la ficha.
 - 2026-12-16 · Fondo de Quokka (pasto, árboles, montañas, de Tripo) achicado de 182 MB a 4,3 MB (150 mil caras) en `assets/models/quokka-fondo.glb`; Ronaldo lo agrega él al 3D.
 - 2026-12-16 · Imagen de la promo BPN para el tótem (mismo diseño del flyer, sin botón ni texto chico, vertical 1000×2125) en `assets/promo/totem-bpn.jpg`; Ronaldo la pone él en el tótem.
+- 2026-12-16 · Editor de la ficha quedaba en negro (la web anda bien). Para alivianar la placa de video, las texturas de casita, vegetación y fondo bajaron de 2048 a 1024 (mismos links). Portal ya estaba en 512.
 
 **A medias**
 - Pintor de la marca en la web: falta apagarlo en `tema.js` cuando Ronaldo publique el 3D repintado. Agregar después de `T.hex=…`: `T.colorear=function(c){return c};T.hexEscena=function(x){return x};T.recolorear=function(){};` (las páginas siguen con la marca).
