@@ -1,7 +1,8 @@
 # Ajustes propios de Quokka sobre la web armada (los corre armar.yml después de empaquetar; también se puede correr a mano).
 # 1) Si la pantalla de carga está apagada en el editor, no se muestra nada mientras baja el código (ni contador ni fondo azul): se ve el cartel de la promo y el 3D armándose detrás.
 # 2) Saca los «preload» de modelos que el 3D no usa (bajaban de gusto y hacían más lenta la entrada).
-import re, sys, os
+# 3) app.js con versión (como Planeta Niños), así nadie queda con uno viejo guardado. (El «siempre bk-lite» de Planeta Niños necesita cambiar el motor, no se hace acá.)
+import re, sys, os, hashlib
 d = sys.argv[1] if len(sys.argv) > 1 else '.'
 ip, ap = os.path.join(d, 'index.html'), os.path.join(d, 'app.js')
 h = open(ip, encoding='utf-8').read(); a = open(ap, encoding='utf-8').read()
@@ -14,5 +15,7 @@ def pre(m):
     f = m.group(1).split('/')[-1]
     return m.group(0) if f in a else ''
 h = re.sub(r'<link rel="preload" as="fetch" crossorigin="anonymous" href="\./assets/models/([^"]+)">\n?', pre, h)
+v = hashlib.md5(a.encode('utf-8')).hexdigest()[:10]
+h = re.sub(r"'\./app\.js(\?v=[0-9a-z]+)?'", "'./app.js?v=" + v + "'", h)
 open(ip, 'w', encoding='utf-8').write(h)
 print('quokka-ajustes: listo', n0, '->', len(h))
