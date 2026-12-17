@@ -29,7 +29,7 @@ Dominio: **quokkapelotero.com** (antes quokka.tuweeb.com) · repo `turnoxok/quok
 Revisado el 2026-12-14.
 
 **Anda**
-- 2026-11-27 · Web en quokka.tuweeb.com, con el 3D publicado desde el editor.
+- 2026-11-27 · Web en quokkapelotero.com (hasta el 17/12 en quokka.tuweeb.com), con el 3D publicado desde el editor.
 - 2026-11-27 · Combos con botones para elegir salón, cada uno con su diseño; Selva cambia fondo y colores.
 - 2026-11-27 · Horas de juego: página propia, botón con reloj en la barra (el editor ya lo deja al publicar) y solapa en el panel.
 - 2026-11-27 · Reservar más rápido: meses con nombre, volver arriba, aviso al subir comprobante.
@@ -81,7 +81,7 @@ Revisado el 2026-12-14.
 - 2026-12-15 · Casita del árbol de Quokka Selva (de Tripo) achicada de 184 MB a 5,9 MB (150 mil caras) en `assets/models/quokka-selva-casita.glb`, agregada al editor como «Casita del árbol Selva» (del otro lado del portal).
 - 2026-12-15 · Combo 2 de Original y Selva y Combo 1 de Park (panel): «Salón + comida y bebida para los niños… pensados para los 30 chicos. Los adultos pueden traer lo que prefieran para ellos.» Se ve igual en planes y reservas.
 - 2026-12-15 · Planes: las 4 fotos de «Conocé Quokka» (contenido «detalle») tienen título y descripción (mesas, mesa principal, toboganes, rincón de los más chiquitos). Preguntas frecuentes: «¿Cómo se paga?» con 10% en efectivo y tarjetas BPN; nuevas: anticipación (5 meses), dónde están los salones y cuándo abre Park.
-- 2026-12-15 · Link de la reserva (WhatsApp desde el panel y mails): ahora es https://quokka.tuweeb.com/reservar/?codigo=… (antes salía turnoxok.github.io/quokka4). Es el ajuste `urlReservas` de la fábrica.
+- 2026-12-15 · Link de la reserva (WhatsApp desde el panel y mails): ahora es https://quokkapelotero.com/reservar/?codigo=…. Es el ajuste `urlReservas` de la fábrica.
 - 2026-12-15 · Vegetación de la selva (palmeras, plantas y piedras, de Tripo) achicada de 191 MB a 4,6 MB (150 mil caras) en `assets/models/quokka-selva-vegetacion.glb`; Ronaldo la agrega él al 3D.
 - 2026-12-15 · Sumados al 3D de Ronaldo (su .json del 15/12 19:37, devuelto para abrir con Archivo → «Abrir .json»), carpeta «Hamacas, cancha y portal», traídos de demo: Hamacas (hamacas gemelas + su pasto), Cancha de fútbol (líneas, 2 arcos, pelota) y Portal con plataforma (Pórtico de tres cintas con globos + Medallón de bienvenida). Mismas posiciones que en demo. Copia también en `editor.html`.
 - 2026-12-15 · Piso torcido en la web: la forma «piso» tenía guardado un giro (inclinación -16,7° y giro Z 55°) que el editor no muestra en las formas pero la web sí aplica. Se pusieron en 0 en todas las poses (json devuelto a Ronaldo para abrir, guardar en la ficha y publicar).
@@ -94,12 +94,11 @@ Revisado el 2026-12-14.
 - 2026-12-16 · Entrada más liviana: con la carga apagada en el editor no aparece nada mientras baja el código (ni contador ni fondo azul): sale el cartel de la promo (fondo casi transparente, `promo.js?v=2`) y detrás se ve el 3D armándose y se sacaron los «preload» de modelos que el 3D no usa (techo-pelotero, arbustos). Lo hace `.github/quokka-ajustes.py`, que `armar.yml` corre solo después de cada publicación (también le pone versión a `app.js`).
 - 2026-12-16 · Entrada como Planeta Niños: con la carga apagada, el motor de `editor.html` (al publicar) agrega `#q-ent`: fondo azul de la marca con la cara de Quokka (crema, webp en línea) saltando y tres puntos amarillos; se va con fundido cuando React dibujó la primera página y se ven las imágenes (máx. 1,5 s más) o a los 12 s. Copia de su 3D del 16/12 23:34 en `editor.html`. Llega a la web cuando Ronaldo recargue el editor (Ctrl+F5) y publique.
 - 2026-12-17 · Logo de Quokka con margen para la portada del 3D en `assets/marca/logo-portada.png` (Ronaldo lo pone él en la página).
-- 2026-12-17 · Dominio propio **quokkapelotero.com** (`CNAME` lo cambió Ronaldo). Cambiados los links de la web (datos para Google en `index.html`), el 3D guardado en `editor.html` y el editor, que al abrir el 3D cambia solo cualquier quokka.tuweeb.com o turnoxok.github.io/quokka4 por quokkapelotero.com. Link de las reservas (WhatsApp y mails, `urlReservas` en la hoja Config de la fábrica) ahora https://quokkapelotero.com/reservar/. Falta que Ronaldo cambie la web de la ficha en el admin (de ahí salen el link del editor y «Ver mi web»). quokka.tuweeb.com ya no abre (GitHub sirve un solo dominio).
+- 2026-12-17 · Dominio propio **quokkapelotero.com** (`CNAME` lo cambió Ronaldo). Cambiados los links de la web (datos para Google en `index.html`), el 3D guardado en `editor.html` y el editor, que al abrir el 3D cambia solo cualquier quokka.tuweeb.com o turnoxok.github.io/quokka4 por quokkapelotero.com. Link de las reservas (WhatsApp y mails, `urlReservas` en la hoja Config de la fábrica) ahora https://quokkapelotero.com/reservar/. La ficha del admin ya abre el editor en quokkapelotero.com. quokka.tuweeb.com ya no abre y no se redirige (decisión de Ronaldo).
 - 2026-12-17 · Combo 4 de Original y Selva y Combos 3 y 4 de Park: «fruta y verdura» pasó a «frutas» (hoja Planes de la fábrica). Los Combo 2 (y Combo 1 de Park) siguen diciendo «frutas y verduras».
 - 2026-12-17 · Reservas: debajo del código de reserva dice «Te mandamos un mail con tu reserva. Si no lo ves, revisá la carpeta de spam o correo no deseado.» (`reservar.js?v=20261217a`).
 
 **A medias**
-- quokka.tuweeb.com ya no abre: los links viejos (invitaciones, WhatsApp, Instagram) dan «página no encontrada». Para que lleven a quokkapelotero.com hace falta un repo aparte con ese subdominio que redirija.
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Reservas: arriba sigue la dirección de Aguado 2280 aunque se elija Quokka Park.
