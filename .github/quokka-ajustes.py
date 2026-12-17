@@ -7,7 +7,7 @@ d = sys.argv[1] if len(sys.argv) > 1 else '.'
 ip, ap = os.path.join(d, 'index.html'), os.path.join(d, 'app.js')
 h = open(ip, encoding='utf-8').read(); a = open(ap, encoding='utf-8').read()
 n0 = len(h)
-if 'Tw={enabled:!1' in a and '#pre-ldr{display:none!important}' not in h:
+if ('id="q-ent"' in h or 'Tw={enabled:!1' in a) and '#pre-ldr{display:none!important}' not in h:   # q-ent = el editor lo pone solo con la carga apagada
     h = h.replace('<div id="pre-ldr"><span>000</span></div>', '<div id="pre-ldr"><span></span></div>', 1)
     h = h.replace('<style>#pre-ldr span{display:none}</style>\n', '')
     h = h.replace('</head>', '<style>#pre-ldr{display:none!important}</style>\n</head>', 1)
