@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /panel/
+Disallow: /editor.html
+Disallow: /demo/
+Disallow: /reservas-base/
+
+Sitemap: https://quokkapelotero.com/sitemap.xml

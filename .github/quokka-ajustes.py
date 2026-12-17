@@ -15,6 +15,10 @@ def pre(m):
     f = m.group(1).split('/')[-1]
     return m.group(0) if f in a else ''
 h = re.sub(r'<link rel="preload" as="fetch" crossorigin="anonymous" href="\./assets/models/([^"]+)">\n?', pre, h)
+# 4) Imagen al compartir por WhatsApp/redes (por si el 3D se publicó sin imagen).
+OG = 'https://quokkapelotero.com/assets/marca/og.jpg'
+if 'property="og:image"' not in h:
+    h = h.replace('<meta name="twitter:card" content="summary" />', '<meta property="og:image" content="' + OG + '" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:image" content="' + OG + '" />', 1)
 v = hashlib.md5(a.encode('utf-8')).hexdigest()[:10]
 h = re.sub(r"'\./app\.js(\?v=[0-9a-z]+)?'", "'./app.js?v=" + v + "'", h)
 open(ip, 'w', encoding='utf-8').write(h)
