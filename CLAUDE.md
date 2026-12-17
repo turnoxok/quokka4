@@ -90,9 +90,9 @@ Revisado el 2026-12-14.
 - 2026-12-16 · Fondo de Quokka (pasto, árboles, montañas, de Tripo) achicado de 182 MB a 4,3 MB (150 mil caras) en `assets/models/quokka-fondo.glb`; Ronaldo lo agrega él al 3D.
 - 2026-12-16 · Imagen de la promo BPN para el tótem (mismo diseño del flyer, sin botón ni texto chico, vertical 1000×2125) en `assets/promo/totem-bpn.jpg`; Ronaldo la pone él en el tótem.
 - 2026-12-16 · Editor de la ficha quedaba en negro (la web anda bien). Para alivianar la placa de video, las texturas de casita, vegetación y fondo bajaron de 2048 a 1024 (mismos links). Portal ya estaba en 512.
+- 2026-12-16 · Pintor de la marca apagado en la web para el 3D (`tema.js`: `T.colorear`, `T.hexEscena` y `T.recolorear` no cambian nada); el 3D se ve con los colores del editor. Las páginas siguen con la marca.
 
 **A medias**
-- Pintor de la marca en la web: falta apagarlo en `tema.js` cuando Ronaldo publique el 3D repintado. Agregar después de `T.hex=…`: `T.colorear=function(c){return c};T.hexEscena=function(x){return x};T.recolorear=function(){};` (las páginas siguen con la marca).
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Reservas: arriba sigue la dirección de Aguado 2280 aunque se elija Quokka Park.
