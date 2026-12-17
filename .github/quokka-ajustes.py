@@ -1,14 +1,15 @@
 # Ajustes propios de Quokka sobre la web armada (los corre armar.yml después de empaquetar; también se puede correr a mano).
-# 1) Si la pantalla de carga está apagada en el editor, no se muestra el contador «000» mientras baja el código (queda solo el fondo).
+# 1) Si la pantalla de carga está apagada en el editor, no se muestra nada mientras baja el código (ni contador ni fondo azul): se ve el cartel de la promo y el 3D armándose detrás.
 # 2) Saca los «preload» de modelos que el 3D no usa (bajaban de gusto y hacían más lenta la entrada).
 import re, sys, os
 d = sys.argv[1] if len(sys.argv) > 1 else '.'
 ip, ap = os.path.join(d, 'index.html'), os.path.join(d, 'app.js')
 h = open(ip, encoding='utf-8').read(); a = open(ap, encoding='utf-8').read()
 n0 = len(h)
-if 'Tw={enabled:!1' in a and '#pre-ldr span{display:none}' not in h:
+if 'Tw={enabled:!1' in a and '#pre-ldr{display:none!important}' not in h:
     h = h.replace('<div id="pre-ldr"><span>000</span></div>', '<div id="pre-ldr"><span></span></div>', 1)
-    h = h.replace('</head>', '<style>#pre-ldr span{display:none}</style>\n</head>', 1)
+    h = h.replace('<style>#pre-ldr span{display:none}</style>\n', '')
+    h = h.replace('</head>', '<style>#pre-ldr{display:none!important}</style>\n</head>', 1)
 def pre(m):
     f = m.group(1).split('/')[-1]
     return m.group(0) if f in a else ''

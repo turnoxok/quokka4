@@ -226,4 +226,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 /* Promo BPN: flyer al entrar a la portada (promo.js) */
-(function(){var p=location.pathname;if(/\/(index\.html)?$/.test(p)&&!/\/(panel|reservar|hs-de-juego)\//.test(p)&&!/editor/.test(p)){var s=document.createElement('script');s.src='./promo.js?v=1';s.defer=true;(document.head||document.documentElement).appendChild(s)}})();
+(function(){var p=location.pathname;if(/\/(index\.html)?$/.test(p)&&!/\/(panel|reservar|hs-de-juego)\//.test(p)&&!/editor/.test(p)){var s=document.createElement('script');s.src='./promo.js?v=2';s.defer=true;(document.head||document.documentElement).appendChild(s)}})();

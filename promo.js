@@ -1,10 +1,10 @@
-/* Promo BPN (Quokka): flyer animado que se abre al entrar a la web (mientras carga el 3D).
+/* Promo BPN (Quokka): flyer animado que se abre al entrar a la web (mientras carga el 3D; fondo casi transparente para ver el 3D armándose).
    Se cierra con la X, «Ahora no», tocando afuera o con Esc. Sale una vez por visita (sessionStorage). Lo carga tema.js solo en la portada. */
 (function () {
   try { if (sessionStorage.getItem('promoBPN')) return; } catch (e) {}
   var R = './assets/promo/', reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var css = '' +
-    '.pbpn{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(6,22,48,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .35s ease;font-family:Montserrat,system-ui,sans-serif}' +
+    '.pbpn{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(6,22,48,.16);opacity:0;transition:opacity .35s ease;font-family:Montserrat,system-ui,sans-serif}' +
     '.pbpn.on{opacity:1}.pbpn.off{opacity:0;pointer-events:none}' +
     '.pbpn__c{position:relative;width:min(400px,100%);max-height:calc(100dvh - 36px);overflow:hidden auto;border-radius:28px;color:#fff;text-align:center;padding:22px 22px 20px;' +
       'background:radial-gradient(120% 80% at 100% 0%,#22b3ea 0%,rgba(34,179,234,0) 55%),linear-gradient(160deg,#0396d1 0%,#0067a8 52%,#0b3f7c 100%);' +
