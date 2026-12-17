@@ -19,6 +19,10 @@ h = re.sub(r'<link rel="preload" as="fetch" crossorigin="anonymous" href="\./ass
 OG = 'https://quokkapelotero.com/assets/marca/og.jpg'
 if 'property="og:image"' not in h:
     h = h.replace('<meta name="twitter:card" content="summary" />', '<meta property="og:image" content="' + OG + '" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />\n<meta name="twitter:card" content="summary_large_image" />\n<meta name="twitter:image" content="' + OG + '" />', 1)
+# 5) Verificación de Google Search Console (no se pierde al publicar).
+GV = '<meta name="google-site-verification" content="FNhymLs_QaQs0iKJNqkAV70hRzU3OEebWkQDtcD_wHo" />'
+if 'google-site-verification' not in h:
+    h = h.replace('</head>', GV + '\n</head>', 1)
 v = hashlib.md5(a.encode('utf-8')).hexdigest()[:10]
 h = re.sub(r"'\./app\.js(\?v=[0-9a-z]+)?'", "'./app.js?v=" + v + "'", h)
 open(ip, 'w', encoding='utf-8').write(h)

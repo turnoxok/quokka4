@@ -101,9 +101,9 @@ Revisado el 2026-12-14.
 - 2026-12-17 · Dirección de Park: en reservas el encabezado muestra la del salón elegido (Park → Río Negro 1145; antes de elegir, las dos) y la invitación tiene «¿En qué salón es?» (Original/Selva/Park; también `?salon=park`): con Park pone Quokka Park, Río Negro 1145 y su mapa en la tarjeta y en el WhatsApp.
 - 2026-12-17 · Cuenta general de transferencia = la de Original (Quokka.pelo, Tiemroth María Constanza, MP), sin la nota «Datos de prueba». Todos los combos dicen «frutas» (ya no «frutas y verduras»).
 - 2026-12-17 · Buscadores e IA (Google, ChatGPT, etc.): `llms.txt` (resumen de Quokka: salones, direcciones, combos con precio «desde», pagos, preguntas frecuentes, links) y en `planes.html` datos estructurados (los 3 salones con sus combos y precios, preguntas frecuentes) + texto legible sin JavaScript (entre `<!-- quokka-seo -->`). **Si cambian precios o combos en el panel, rehacer `llms.txt` y ese bloque.** `planes-datos.json` vaciado (`{}`): tenía los combos de Planeta Niños y se veían un instante en la primera visita.
+- 2026-12-17 · Google Search Console: etiqueta `google-site-verification` en todas las páginas (en la portada también la pone `quokka-ajustes.py` al publicar). Bing: `BingSiteAuth.xml` en la raíz. Horario de atención 24 hs todos los días (dock del 3D; el editor cambia solo el horario del molde) en Google y en la portada.
 
 **A medias**
-- Horario de atención que sale en Google (portada): lunes a viernes 9 a 19, sábado y domingo cerrado (dato del 3D, viene del molde). Falta el horario real.
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Cartel de suspendido: el archivo `estado-web.js` está en el repo, pero ninguna página lo carga.
