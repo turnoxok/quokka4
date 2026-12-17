@@ -95,6 +95,7 @@ Revisado el 2026-12-14.
 - 2026-12-16 · Entrada como Planeta Niños: con la carga apagada, el motor de `editor.html` (al publicar) agrega `#q-ent`: fondo azul de la marca con la cara de Quokka (crema, webp en línea) saltando y tres puntos amarillos; se va con fundido cuando React dibujó la primera página y se ven las imágenes (máx. 1,5 s más) o a los 12 s. Copia de su 3D del 16/12 23:34 en `editor.html`. Llega a la web cuando Ronaldo recargue el editor (Ctrl+F5) y publique.
 - 2026-12-17 · Logo de Quokka con margen para la portada del 3D en `assets/marca/logo-portada.png` (Ronaldo lo pone él en la página).
 - 2026-12-17 · Dominio propio **quokkapelotero.com** (`CNAME` lo cambió Ronaldo). Cambiados los links de la web (datos para Google en `index.html`), el 3D guardado en `editor.html` y el editor, que al abrir el 3D cambia solo cualquier quokka.tuweeb.com o turnoxok.github.io/quokka4 por quokkapelotero.com. Link de las reservas (WhatsApp y mails, `urlReservas` en la hoja Config de la fábrica) ahora https://quokkapelotero.com/reservar/. Falta que Ronaldo cambie la web de la ficha en el admin (de ahí salen el link del editor y «Ver mi web»). quokka.tuweeb.com ya no abre (GitHub sirve un solo dominio).
+- 2026-12-17 · Combo 4 de Original y Selva y Combos 3 y 4 de Park: «fruta y verdura» pasó a «frutas» (hoja Planes de la fábrica). Los Combo 2 (y Combo 1 de Park) siguen diciendo «frutas y verduras».
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
