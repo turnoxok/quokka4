@@ -96,8 +96,10 @@ Revisado el 2026-12-14.
 - 2026-12-17 · Logo de Quokka con margen para la portada del 3D en `assets/marca/logo-portada.png` (Ronaldo lo pone él en la página).
 - 2026-12-17 · Dominio propio **quokkapelotero.com** (`CNAME` lo cambió Ronaldo). Cambiados los links de la web (datos para Google en `index.html`), el 3D guardado en `editor.html` y el editor, que al abrir el 3D cambia solo cualquier quokka.tuweeb.com o turnoxok.github.io/quokka4 por quokkapelotero.com. Link de las reservas (WhatsApp y mails, `urlReservas` en la hoja Config de la fábrica) ahora https://quokkapelotero.com/reservar/. Falta que Ronaldo cambie la web de la ficha en el admin (de ahí salen el link del editor y «Ver mi web»). quokka.tuweeb.com ya no abre (GitHub sirve un solo dominio).
 - 2026-12-17 · Combo 4 de Original y Selva y Combos 3 y 4 de Park: «fruta y verdura» pasó a «frutas» (hoja Planes de la fábrica). Los Combo 2 (y Combo 1 de Park) siguen diciendo «frutas y verduras».
+- 2026-12-17 · Reservas: debajo del código de reserva dice «Te mandamos un mail con tu reserva. Si no lo ves, revisá la carpeta de spam o correo no deseado.» (`reservar.js?v=20261217a`).
 
 **A medias**
+- quokka.tuweeb.com ya no abre: los links viejos (invitaciones, WhatsApp, Instagram) dan «página no encontrada». Para que lleven a quokkapelotero.com hace falta un repo aparte con ese subdominio que redirija.
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
 - Reservas: arriba sigue la dirección de Aguado 2280 aunque se elija Quokka Park.
