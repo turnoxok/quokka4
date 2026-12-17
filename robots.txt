@@ -1,3 +1,4 @@
+# Buscadores e IA (Google, Bing/ChatGPT, Perplexity, Claude): bienvenidos
 User-agent: *
 Allow: /
 Disallow: /panel/
