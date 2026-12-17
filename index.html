@@ -386,8 +386,6 @@
 <!-- Modelos pesados: se empiezan a bajar desde el primer instante, en paralelo con el código -->
 <link rel="preload" as="fetch" crossorigin="anonymous" href="./assets/models/nena.glb">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="./assets/models/nene.glb">
-<link rel="preload" as="fetch" crossorigin="anonymous" href="./assets/models/techo-pelotero.glb">
-<link rel="preload" as="fetch" crossorigin="anonymous" href="./assets/models/arbustos-3d.glb">
 <script>
 /* Contador desde el primer segundo: mide la descarga real del código (hasta el 35 por ciento); después el cargador sigue desde ese número, sin volver a cero.
    Las piezas SVG ya armadas (bk-lite / bk-full) también se empiezan a bajar acá. */
@@ -412,9 +410,10 @@ fetch('./app.js').then(function(r){var rd=r.body.getReader(),ch=[];
 })();
 </script>
 <script src="./lenis.min.js"></script>
+<style>#pre-ldr span{display:none}</style>
 </head>
 <body>
-<div id="pre-ldr"><span>000</span></div>
+<div id="pre-ldr"><span></span></div>
 <div id="root"></div>
 <!--@GEN:SEO_BODY_START-->
 <main id="seo-content" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);pointer-events:none">

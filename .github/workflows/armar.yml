@@ -67,6 +67,9 @@ jobs:
         if: steps.ver.outputs.armar == 'si'
         run: |
           node /tmp/tools/comprimir-bk.mjs /tmp/w || echo "::warning::No se pudo comprimir: se sube sin comprimir"
+      - name: Ajustes de Quokka (sin contador si la carga está apagada, sin modelos que no se usan)
+        if: steps.ver.outputs.armar == 'si'
+        run: python3 web/.github/quokka-ajustes.py /tmp/w || echo "::warning::No se pudieron aplicar los ajustes de Quokka"
       - name: Subir la web armada
         if: steps.ver.outputs.armar == 'si'
         run: |
