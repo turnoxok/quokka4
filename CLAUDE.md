@@ -98,10 +98,10 @@ Revisado el 2026-12-14.
 - 2026-12-17 · Combo 4 de Original y Selva y Combos 3 y 4 de Park: «fruta y verdura» pasó a «frutas» (hoja Planes de la fábrica). Los Combo 2 (y Combo 1 de Park) siguen diciendo «frutas y verduras».
 - 2026-12-17 · Reservas: debajo del código de reserva dice «Te mandamos un mail con tu reserva. Si no lo ves, revisá la carpeta de spam o correo no deseado.» (`reservar.js?v=20261217a`).
 - 2026-12-17 · Compartir y Google: imagen para WhatsApp/redes `assets/marca/og.jpg` (1200×630, cara y logo de Quokka en crema sobre azul). En la portada la pone el editor al abrir el 3D (seo.image, color #3257A7, «Río Negro 1145») y además `quokka-ajustes.py` si falta. Planes, galería, invitación, reservar, hs de juego y mapa con título, descripción e imagen de Quokka (antes decían «demo tuweeb»). `robots.txt` (sin panel ni editor) y `sitemap.xml`.
+- 2026-12-17 · Dirección de Park: en reservas el encabezado muestra la del salón elegido (Park → Río Negro 1145; antes de elegir, las dos) y la invitación tiene «¿En qué salón es?» (Original/Selva/Park; también `?salon=park`): con Park pone Quokka Park, Río Negro 1145 y su mapa en la tarjeta y en el WhatsApp.
+- 2026-12-17 · Cuenta general de transferencia = la de Original (Quokka.pelo, Tiemroth María Constanza, MP), sin la nota «Datos de prueba». Todos los combos dicen «frutas» (ya no «frutas y verduras»).
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
 - Galería: tiene fotos reales, pero son solo 3 y se repiten.
-- Reservas: arriba sigue la dirección de Aguado 2280 aunque se elija Quokka Park.
-- Invitación: la dirección sale de la del panel (Aguado 2280), igual que antes; no cambia sola a Río Negro 1145 para los cumples de Quokka Park.
 - Cartel de suspendido: el archivo `estado-web.js` está en el repo, pero ninguna página lo carga.

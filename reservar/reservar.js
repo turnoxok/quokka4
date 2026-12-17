@@ -32,7 +32,7 @@ const wa = (txt) => S.pub.whatsapp ? 'https://wa.me/' + S.pub.whatsapp.replace(/
 function cabecera() {
   const emb = window.parent !== window, txt = '← Volver al sitio', volver = emb ? [h('button', { class: 'weeb-back', onclick: () => parent.postMessage('weeb-cerrar', location.origin) }, txt), h('div', { style: 'height:46px' })] : S.cfg.volver ? [h('a', { class: 'weeb-back', href: S.cfg.volver }, txt), h('div', { style: 'height:46px' })] : '';
   const w = wa(`Hola! Quiero consultar por una reserva en ${S.pub.nombre}.`);
-  return h('div', null, volver, h('div', { class: 'head' }, h('img', { src: (window.TEMA && TEMA.logo) || S.pub.logoUrl || 'weeb-logo.svg', alt: S.pub.nombre, onerror: ev => { if (!ev.target.dataset.f) { ev.target.dataset.f = 1; ev.target.src = 'weeb-logo.svg'; } } }), h('h1', null, S.pub.nombre), S.pub.direccion ? h('p', { class: 'muted small', style: 'margin:.3rem 0 0' }, S.pub.direccion) : ''),
+  return h('div', null, volver, h('div', { class: 'head' }, h('img', { src: (window.TEMA && TEMA.logo) || S.pub.logoUrl || 'weeb-logo.svg', alt: S.pub.nombre, onerror: ev => { if (!ev.target.dataset.f) { ev.target.dataset.f = 1; ev.target.src = 'weeb-logo.svg'; } } }), h('h1', null, S.pub.nombre), dirSalon() ? h('p', { class: 'muted small', style: 'margin:.3rem 0 0' }, dirSalon()) : ''),
     h('div', { class: 'acts' }, w ? h('a', { class: 'btn soft sm', href: w, target: '_blank', rel: 'noopener' }, 'WhatsApp') : '', S.pub.mapsUrl ? h('a', { class: 'btn soft sm', href: S.pub.mapsUrl, target: '_blank', rel: 'noopener' }, 'Cómo llegar') : '', h('button', { class: 'btn soft sm', onclick: consultar }, 'Mi reserva')));
 }
 const firma = () => h('div', { class: 'firma' }, 'Hecho con ', h('a', { href: 'https://www.tuweeb.com', target: '_blank', rel: 'noopener' }, 'tuweeb'));
@@ -136,6 +136,8 @@ const regaloDe = p => { const m = /¡Regalo:\s*([^!]+)!/.exec(p.descripcion || '
 const totalAdic = () => A.adic.reduce((t, a) => t + a.precio, 0);
 const barra = n => { const L = ['Combo', 'Tu fiesta', 'Día', 'Horario', 'Resumen']; if (multiSal()) { L.unshift('Salón'); n++; } return h('div', { class: 'asteps' + (multiSal() ? ' a7' : ''), 'aria-hidden': 'true' }, L.map((t, i) => h('span', { class: i < n ? 'on' : '' }, t))); };
 /* ───── Varios salones del mismo dueño: lo primero es elegir el salón (cada uno con su color); después el asistente muestra solo los horarios y combos de ese salón ───── */
+/* Quokka: dirección según el salón (Park en Río Negro 1145) */
+function dirSalon() { const sid = (typeof A !== 'undefined' && (A.salon || (A.slot && A.slot.salonId))) || (S.slot && S.slot.salonId) || ''; const sa = (S.pub.salones || []).find(x => x.id === sid); if (sa) return /park/i.test(sa.nombre) ? 'Río Negro 1145 - Neuquén' : 'Aguado 2280 - Neuquén'; return (S.pub.salones || []).length > 1 ? 'Aguado 2280 y Río Negro 1145 - Neuquén' : S.pub.direccion; }
 const multiSal = () => (S.pub.salones || []).length > 1;
 const salonNom = id => ((S.pub.salones || []).find(x => x.id === id) || {}).nombre || '';
 const okSal = s => !A.salon || !s || s.salonId === A.salon;

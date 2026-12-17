@@ -37,6 +37,7 @@
   .steps i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--t-1e3a19,#1e3a19);font-style:normal;font-weight:800;font-size:.9rem}
   .steps small{display:block;opacity:.65;font-weight:500;font-size:.82rem;margin-top:1px}
   .btns{display:flex;flex-wrap:wrap;gap:12px}
+  .salsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.salsel span{font-weight:700;margin-right:4px}.salsel button{border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer;opacity:.75}.salsel button.on{opacity:1!important;background:#FFCD04!important;border-color:#FFCD04!important;color:#203258!important}
   button{font:700 1rem 'Montserrat',system-ui,sans-serif;padding:15px 24px;border-radius:999px;border:2px solid var(--ac);background:var(--t-b1c74d,#b1c74d);color:var(--t-1e3a19,#1e3a19);cursor:pointer;transition:.2s;min-height:52px;flex:1 1 150px;box-shadow:0 12px 24px -10px rgba(var(--t-b1c74d-rgb,177,199,77),.8)}
   button:hover{transform:translateY(-2px);filter:brightness(1.07)}
   .dl-row{margin-top:12px}
@@ -134,6 +135,7 @@
       </div>
       <div class="ctrl">
         <div class="mobhint">Tocá la invitación para editarla</div>
+        <div class="salsel" id="salsel" role="group" aria-label="Salón del cumple"><span>¿En qué salón es?</span><button type="button" data-s="orig" class="on">Original</button><button type="button" data-s="orig">Selva</button><button type="button" data-s="park">Park</button></div>
         <div class="btns wa-row">
           <button type="button" id="wimg" class="wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.2.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Enviar imagen</button>
           <button type="button" id="wvid" class="wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.2.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Enviar video</button>
@@ -190,11 +192,15 @@
   })();
   /* datos del lugar: en una demo, los de la demo (o genéricos si todavía no los cargó); fuera de la demo, los de Planeta Niños */
   var LUGAR = 'Av. Los Cisnes 2351, Oro Verde', NEG = 'Planeta Niños', WA = '5493436222263', WA_TXT = '343 622 22 63', MAPSURL = '', GENERICA = false;
+  /* Quokka: el salón del cumple (Park está en Río Negro 1145). También ?salon=park o ?salon=<id de Park> */
+  var SALON = /park|S5ad0e1f39b/i.test(new URLSearchParams(location.search).get('salon') || '') ? 'park' : 'orig';
+  document.addEventListener('DOMContentLoaded', function () { var g = document.getElementById('salsel'); if (!g) return; var bs = g.querySelectorAll('button'); bs.forEach(function (b) { b.classList.toggle('on', SALON === 'park' ? b.dataset.s === 'park' : b === bs[0]); b.onclick = function () { bs.forEach(function (x) { x.classList.toggle('on', x === b); }); SALON = b.dataset.s; datosLugar(); if (typeof rerender === 'function') rerender(); }; }); });
   function datosLugar() {
     var T = window.TEMA, D = T && T.datosDemo && T.datosDemo(); if (!D) return;
     NEG = D.nombre || 'Tu salón de fiestas';
     LUGAR = D.dir || 'Tu dirección, tu ciudad'; GENERICA = !D.dir;
     WA = D.wa; WA_TXT = D.tel; MAPSURL = D.maps;
+    if (SALON === 'park') { NEG = 'Quokka Park'; LUGAR = 'Río Negro 1145, Neuquén'; MAPSURL = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Quokka Park, Río Negro 1145, Neuquén'); GENERICA = false; }
     var a = document.getElementById('ftNom'), b = document.getElementById('ftDir'), c = document.getElementById('ftWa');
     if (a) a.textContent = NEG; if (b) b.textContent = LUGAR;
     if (c) c.innerHTML = WA ? ' · WhatsApp <a href="https://wa.me/' + WA + '" style="color:inherit"></a>' : '';
