@@ -92,6 +92,7 @@ Revisado el 2026-12-14.
 - 2026-12-16 · Editor de la ficha quedaba en negro (la web anda bien). Para alivianar la placa de video, las texturas de casita, vegetación y fondo bajaron de 2048 a 1024 (mismos links). Portal ya estaba en 512.
 - 2026-12-16 · Pintor de la marca apagado en la web para el 3D (`tema.js`: `T.colorear`, `T.hexEscena` y `T.recolorear` no cambian nada); el 3D se ve con los colores del editor. Las páginas siguen con la marca.
 - 2026-12-16 · Entrada más liviana: con la carga apagada en el editor no aparece nada mientras baja el código (ni contador ni fondo azul): sale el cartel de la promo (fondo casi transparente, `promo.js?v=2`) y detrás se ve el 3D armándose y se sacaron los «preload» de modelos que el 3D no usa (techo-pelotero, arbustos). Lo hace `.github/quokka-ajustes.py`, que `armar.yml` corre solo después de cada publicación (también le pone versión a `app.js`).
+- 2026-12-16 · Entrada como Planeta Niños: con la carga apagada, el motor de `editor.html` (al publicar) agrega `#q-ent`: fondo azul de la marca con la cara de Quokka (crema, webp en línea) saltando y tres puntos amarillos; se va con fundido cuando React dibujó la primera página y se ven las imágenes (máx. 1,5 s más) o a los 12 s. Copia de su 3D del 16/12 23:34 en `editor.html`. Llega a la web cuando Ronaldo recargue el editor (Ctrl+F5) y publique.
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
