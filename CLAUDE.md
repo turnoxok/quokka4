@@ -102,6 +102,7 @@ Revisado el 2026-12-14.
 - 2026-12-17 · Cuenta general de transferencia = la de Original (Quokka.pelo, Tiemroth María Constanza, MP), sin la nota «Datos de prueba». Todos los combos dicen «frutas» (ya no «frutas y verduras»).
 - 2026-12-17 · Buscadores e IA (Google, ChatGPT, etc.): `llms.txt` (resumen de Quokka: salones, direcciones, combos con precio «desde», pagos, preguntas frecuentes, links) y en `planes.html` datos estructurados (los 3 salones con sus combos y precios, preguntas frecuentes) + texto legible sin JavaScript (entre `<!-- quokka-seo -->`). **Si cambian precios o combos en el panel, rehacer `llms.txt` y ese bloque.** `planes-datos.json` vaciado (`{}`): tenía los combos de Planeta Niños y se veían un instante en la primera visita.
 - 2026-12-17 · Google Search Console: etiqueta `google-site-verification` en todas las páginas (en la portada también la pone `quokka-ajustes.py` al publicar). Bing: `BingSiteAuth.xml` en la raíz. Horario de atención 24 hs todos los días (dock del 3D; el editor cambia solo el horario del molde) en Google y en la portada.
+- 2026-12-17 · Animaciones nuevas (Mixamo, FBX de Ronaldo pasados al formato de `assets/anim/`): «Correr y girar» (`Running_To_Turn.json`, se hace una vez en el tramo, como Saltar) y «Sentado aplaudiendo 2» (`Sitting_Clap_1.json`, se repite). La «Sentado aplaudiendo» de antes queda igual. Están en la lista de acciones del editor (`ANIM_LIB`).
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
