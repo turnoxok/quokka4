@@ -338,7 +338,7 @@ function armar0(c){
   show('pasosSec',B.pasos);$('pasos').innerHTML=(B.pasos||[]).map(function(x){return '<div class="st"><h4>'+esc(x.titulo)+'</h4>'+(x.texto?'<p>'+esc(x.texto)+'</p>':'')+'</div>'}).join('');
   show('faqSec',B.faq);$('faq').innerHTML=(B.faq||[]).map(function(x){return '<details><summary>'+esc(x.titulo)+'</summary><p>'+esc(x.texto)+'</p></details>'}).join('');
   /* planes, horarios y precios */
-  var planes=c.planes||[],turnos=(c.turnos||[]).slice().sort(function(a,b){return a.inicio<b.inicio?-1:1});
+  var planes=c.planes||[],turnos=(c.turnos||[]).filter(function(t){return !(t.desde&&t.hasta&&t.desde===t.hasta)&&!/horario especial/i.test(t.etiqueta||'')}).slice().sort(function(a,b){return a.inicio<b.inicio?-1:1});
   /* con más de un salón: una pestaña por salón; cada uno muestra sus combos y sus horarios */
   var sals=c.salones||[],tabs=$('salTabs');
   if(sals.length>1){var sid=window.__salSel&&sals.some(function(x){return x.id===window.__salSel})?window.__salSel:sals[0].id,sx=sals.filter(function(x){return x.id===sid})[0];

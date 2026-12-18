@@ -105,6 +105,7 @@ Revisado el 2026-12-14.
 - 2026-12-17 · Animaciones nuevas (Mixamo, FBX de Ronaldo pasados al formato de `assets/anim/`): «Correr y girar» (`Running_To_Turn.json`, se hace una vez en el tramo, como Saltar) y «Sentado aplaudiendo 2» (`Sitting_Clap_1.json`, se repite). La «Sentado aplaudiendo» de antes queda igual. Están en la lista de acciones del editor (`ANIM_LIB`).
 - 2026-12-17 · Contador «000» volvía a aparecer después de publicar (el ajuste buscaba un nombre de `app.js` que cambió). Ahora con la carga apagada lo sacan el motor de `editor.html` al publicar y `quokka-ajustes.py` (si hay `#q-ent`). Arreglado también en la web en vivo.
 - 2026-12-18 · Sombra del sol: piezas chicas apoyadas en el piso (pelota) tenían un círculo sin sombra debajo (el corrimiento de la sombra era de ~5 cm). En `SunLight` del motor: bias -0.00001 y normalBias = medio píxel de sombra (Área ÷ resolución × 0,5, tope 0,03). Probado aparte. Llega a la web al publicar.
+- 2026-12-18 · Combos: «Todos los horarios» de Original mostraba como fijos los turnos especiales de un solo día (los de las reservas cargadas a mano). `planes.html` ya no muestra turnos con desde = hasta o etiqueta «Horario especial». Los turnos y las reservas no se tocaron.
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
