@@ -5970,7 +5970,7 @@ function SunLight({ L, mobile }) {
     const tx = size / res; tmp.p.x = Math.round(tmp.p.x / tx) * tx; tmp.p.z = Math.round(tmp.p.z / tx) * tx;   // a la grilla del mapa: la sombra no tiembla al moverse
     tgt.position.copy(tmp.p); l.position.copy(tmp.p).addScaledVector(dir, 50);
   });
-  return &lt;directionalLight ref={ref} color={L.dirColor} intensity={L.dirIntensity} castShadow={sh} shadow-mapSize={[res, res]} shadow-bias={-0.0004} shadow-normalBias={0.03} /&gt;;
+  return &lt;directionalLight ref={ref} color={L.dirColor} intensity={L.dirIntensity} castShadow={sh} shadow-mapSize={[res, res]} shadow-bias={-0.00001} shadow-normalBias={Math.min(0.03, (size / res) * 0.5)} /&gt;;   /* Quokka 18/12: antes bias -0.0004 (unos 5 cm con far 120) y normalBias 0.03: la sombra de piezas chicas apoyadas (pelota) quedaba hueca */
 }
 /* Luces globales: hemisferio + ambiente + una direccional (el sol; con sombra si se activa). */
 function GlobalLights() {
