@@ -4385,7 +4385,7 @@ function buildSvgExtrude(text, depthK, bevK, segK, lite, rev, arc) {
   const depth = Math.max(0.002, depthK) * H;
   const b0 = Math.min(depth * 0.45, Math.max(0, bevK) * 0.05 * H);
   if (rev) {   /* REVOLUCION: el perfil SVG (eje en el borde izquierdo, x=0) se gira sobre el eje vertical: esferas, conos, cilindros, torres, aros, perillas */
-    const nSeg = lite ? 24 : 56;
+    const nSeg = lite ? 48 : 56;   // como Planeta Niños: el paquete liviano también se usa en compu, las piezas redondas no se ven con rectas
     const out = [];
     parts.forEach((pt) =&gt; {
       pt.shapes.forEach((sh) =&gt; {
@@ -4493,7 +4493,9 @@ function bkCargar(f, cuenta) {
 }
 function bakedSvgGeo(key, lite) {
   if (typeof OBJECTS === "undefined" || typeof DecompressionStream === "undefined" || !window.fetch) return Promise.resolve(null);
-  let t = lite ? "lite" : "full";
+  /* Quokka (18/12, como Planeta Niños): siempre el paquete liviano: la primera visita baja mucho menos y el 3D aparece antes (en compu casi no se nota) */
+  let t = "lite";
+  if (!lite &amp;&amp; key) { const ks0 = String(key).split("|"); if (ks0.length &gt; 4) { ks0[4] = "1"; key = ks0.join("|"); } }
   /* Si ya se está bajando (o se bajó) el otro paquete, se usa ese: así el 3D no se baja dos veces cuando la calidad cambia en medio de la carga. */
   const otro = lite ? "full" : "lite";
   if (!BK_P[t] &amp;&amp; BK_P[otro]) { t = otro; if (key) { const ks = String(key).split("|"); if (ks.length &gt; 4) { ks[4] = t === "lite" ? "1" : "0"; key = ks.join("|"); } } }
@@ -6085,7 +6087,7 @@ function Experience({ device }) {
     &lt;EnvSettingsCtx.Provider value={envCtx}&gt;
     &lt;PerfCtx.Provider value={perfValue}&gt;
       &lt;BlackFrameGuard renderDirect={true} active={forcedSafe == null &amp;&amp; !assetsLoading} onBlack={() =&gt; setSafe((v) =&gt; Math.min(3, v + 1))} /&gt;
-      {autoOn &amp;&amp; monitorOn &amp;&amp; forcedQ == null &amp;&amp; &lt;PerformanceMonitor ms={800} iterations={4} bounds={() =&gt; [22, 55]} flipflops={3} onChange={({ fps }) =&gt; { if (debugOn) setFpsNow(Math.round(fps)); }} onDecline={() =&gt; { if (forcedQ == null) setTier((t) =&gt; Math.max(0, t - 1)); }} onIncline={() =&gt; { if (forcedQ == null) setTier((t) =&gt; Math.min(IS_PHONE ? 1 : 2, t + 1)); }} /&gt;}
+      {autoOn &amp;&amp; monitorOn &amp;&amp; forcedQ == null &amp;&amp; &lt;PerformanceMonitor ms={800} iterations={4} bounds={() =&gt; [14, 55]} flipflops={3} onChange={({ fps }) =&gt; { if (debugOn) setFpsNow(Math.round(fps)); }} onDecline={() =&gt; { if (forcedQ == null) setTier((t) =&gt; Math.max(IS_PHONE ? 1 : 0, t - 1)); }} onIncline={() =&gt; { if (forcedQ == null) setTier((t) =&gt; Math.min(IS_PHONE ? 1 : 2, t + 1)); }} /&gt;}
       &lt;ScrollSmoother /&gt;
       &lt;MenuFreeze /&gt;
       &lt;SceneEnvironment /&gt;
@@ -11580,7 +11582,7 @@ function buildFullHtml(boneCode, scenesCode, movementCode, scrollLengthCode, obj
       tpl.slice(im0, im1).replace(/"(https:\/\/esm\.sh\/[^"]+)"/g, (_, u) => { if (urls.indexOf(u) < 0) urls.push(u); return _; });
       const glbs = [];
       String(objectsCode || "").replace(/url:\s*"(\.\/[^"]+\.glb)"/g, (_, u) => { if (glbs.indexOf(u) < 0) glbs.push(u); return _; });
-      const warm = '<script>try{var q=new URLSearchParams(location.search).get("q"),c=(q==="2"?false:(q==="1"||q==="0")?true:(window.matchMedia&&matchMedia("(pointer: coarse)").matches))?"lite":"full";["json","bin.gz"].forEach(function(e){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="./bk-"+c+"."+e;document.head.appendChild(l);});}catch(e){}</' + 'script>';
+      const warm = '<script>try{var q=new URLSearchParams(location.search).get("q"),c=(q==="2"?false:(q==="1"||q==="0")?true:true)?"lite":"full";["json","bin.gz"].forEach(function(e){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="./bk-"+c+"."+e;document.head.appendChild(l);});}catch(e){}</' + 'script>';
       const pre = ['<link rel="preconnect" href="https://esm.sh" crossorigin />'].concat(urls.map((u) => '<link rel="modulepreload" crossorigin href="' + u + '" />'), glbs.map((u) => '<link rel="preload" as="fetch" crossorigin href="' + u + '" />'), [warm]).join("\n");
       tpl = tpl.slice(0, im0) + pre + "\n" + tpl.slice(im0);
     }

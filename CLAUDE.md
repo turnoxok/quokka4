@@ -106,6 +106,7 @@ Revisado el 2026-12-14.
 - 2026-12-17 · Contador «000» volvía a aparecer después de publicar (el ajuste buscaba un nombre de `app.js` que cambió). Ahora con la carga apagada lo sacan el motor de `editor.html` al publicar y `quokka-ajustes.py` (si hay `#q-ent`). Arreglado también en la web en vivo.
 - 2026-12-18 · Sombra del sol: piezas chicas apoyadas en el piso (pelota) tenían un círculo sin sombra debajo (el corrimiento de la sombra era de ~5 cm). En `SunLight` del motor: bias -0.00001 y normalBias = medio píxel de sombra (Área ÷ resolución × 0,5, tope 0,03). Probado aparte. Llega a la web al publicar.
 - 2026-12-18 · Combos: «Todos los horarios» de Original mostraba como fijos los turnos especiales de un solo día (los de las reservas cargadas a mano). `planes.html` ya no muestra turnos con desde = hasta o etiqueta «Horario especial». Los turnos y las reservas no se tocaron.
+- 2026-12-18 · Fluidez y reflejo del piso, igual que Planeta Niños (motor de `editor.html`): siempre el paquete liviano del 3D (`bk-lite`, también en compu; piezas redondas con 48 lados), y la calidad automática baja recién debajo de 14 cuadros por segundo (antes 22) y en celular no baja del nivel 1. Antes, con el 3D pesado, bajaba al nivel 0 y ahí se apagaba el reflejo del piso. Llega a la web al publicar.
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.
