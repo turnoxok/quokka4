@@ -14,7 +14,7 @@ function toHsl(h){var c=rgb(h).map(function(v){return v/255}),M=Math.max.apply(0
 function toHex(H,s,l){H=((H%360)+360)%360/360;function f(p,q2,t){t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q2-p)*6*t:t<.5?q2:t<2/3?p+(q2-p)*(2/3-t)*6:p}var r,g,b;if(!s)r=g=b=l;else{var q2=l<.5?l*(1+s):l+s-l*s,p=2*l-q2;r=f(p,q2,H+1/3);g=f(p,q2,H);b=f(p,q2,H-1/3)}return[r,g,b].map(function(v){return('0'+Math.round(v*255).toString(16)).slice(-2)}).join('')}
 function limpio(c){c=String(c||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(c))c=c.replace(/./g,'$&$&');return /^[0-9a-f]{6}$/i.test(c)?c.toLowerCase():''}
 function logoOk(u){u=String(u||'').trim();return /^(https:\/\/|data:image\/(svg\+xml|png|jpeg|webp)|\.{0,2}\/[\w./-]+$)/i.test(u)?u:''}
-try{new URLSearchParams(location.search).forEach(function(v,k){q[k]=v})}catch(e){}
+try{new URLSearchParams(location.search).forEach(function(v,k){q[k]=v})}catch(e){} /* Quokka (21/12): ?d=quokka4 sobra en su propio dominio: se saca de la barra para que el link quede limpio */ try{if(String(q.d||'').toLowerCase()==='quokka4'&&history.replaceState){var _u=new URL(location.href);_u.searchParams.delete('d');history.replaceState(history.state,'',_u.pathname+_u.search+_u.hash)}}catch(e){}
 if(q.tema==='borrar'){ls('r',K);ls('r',DK)}
 try{cfg=JSON.parse(ls('g',K)||'null')}catch(e){}
 if(q.color||q.color2||q.logo||q.nombre){cfg=cfg||{};if(q.color)cfg.color=limpio(q.color);if(q.color2)cfg.color2=limpio(q.color2);if(q.logo)cfg.logo=logoOk(q.logo);if(q.nombre)cfg.nombre=q.nombre.slice(0,60);ls('s',K,JSON.stringify(cfg))}
