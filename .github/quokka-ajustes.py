@@ -41,6 +41,8 @@ if 'q-img-pre' not in h:
     pre = ''.join('<link rel="preload" as="image" fetchpriority="high" href="%s" class="q-img-pre">' % u for u in IMGS if u.split('/')[-1] in h or u.split('/')[-1] in a or 'promo' in u)
     h = h.replace('<head>', '<head>\n' + pre, 1)
 h = h.replace("if(Date.now()-t0>12000)return sale()", "if(Date.now()-t0>30000)return sale()")
+# 7) Ícono de Quokka (antes el del molde): versión para que WhatsApp y los navegadores tomen el nuevo.
+h = re.sub(r'models/favicon\.png(\?v=\d+)?', 'models/favicon.png?v=3', h)
 v = hashlib.md5(a.encode('utf-8')).hexdigest()[:10]
 h = re.sub(r"'\./app\.js(\?v=[0-9a-z]+)?'", "'./app.js?v=" + v + "'", h)
 open(ip, 'w', encoding='utf-8').write(h)

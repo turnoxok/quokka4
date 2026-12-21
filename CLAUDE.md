@@ -112,6 +112,7 @@ Revisado el 2026-12-14.
 - 2026-12-21 · Modelos de Tripo a la mitad de caras (75 mil, misma textura, mismos nombres): portal 4,3→2,0 MB, casita 4,5→2,2, vegetación 4,2→2,0, fondo 4,0→1,8 (unos 9 MB menos al entrar). Comparados lado a lado: se ven igual. El personaje `quokkaselva.glb` no se tocó. **Para volver atrás:** `git checkout b831eb6 -- assets/models/quokka-selva-portal.glb assets/models/quokka-selva-casita.glb assets/models/quokka-selva-vegetacion.glb assets/models/quokka-fondo.glb`.
 - 2026-12-21 · Árbol de Navidad «colores vivos» (0,85 MB, el de Ronaldo) subido a `assets/models/arbol-navidad-colores-vivos.glb`: el 3D ya lo usaba y en la web daba error 404.
 - 2026-12-21 · Reservas: mientras el sistema responde (a veces tarda 10 s o más, sobre todo con `?codigo=`) solo se veía el logo y la gente cerraba. Ahora en `reservar/index.html` aparece «Buscando tu reserva…» a los 1,5 s, «no cierres la página» a los 6 s y «recargá» a los 25 s.
+- 2026-12-21 · Ícono de la web (`assets/models/favicon.png`): era el marciano de Planeta Niños y salía al compartir por WhatsApp al lado del dominio. Ahora la cara de Quokka crema sobre azul. Todas las páginas lo piden con `?v=3` (en la portada lo pone `quokka-ajustes.py` en cada publicación).
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.

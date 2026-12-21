@@ -11,8 +11,8 @@
 <link rel="canonical" href="https://quokkapelotero.com/" />
 <link rel="alternate" hreflang="es-AR" href="https://quokkapelotero.com/" />
 <link rel="alternate" hreflang="x-default" href="https://quokkapelotero.com/" />
-<link rel="icon" type="image/png" href="./assets/models/favicon.png" />
-<link rel="apple-touch-icon" href="./assets/models/favicon.png" />
+<link rel="icon" type="image/png" href="./assets/models/favicon.png?v=3" />
+<link rel="apple-touch-icon" href="./assets/models/favicon.png?v=3" />
 <meta name="theme-color" content="#3257A7" />
 <script src="./tema.js?v=59"></script>
 <script>(function(){function go(){fetch('./reservar/config.json').then(function(r){return r.json()}).then(function(c){return fetch(c.api+'?action=config'+(c.cliente?'&cl='+encodeURIComponent(c.cliente):''))}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.data&&j.data.planes)localStorage.setItem('planes-cfg-v3',JSON.stringify(j.data))}).catch(function(){})}addEventListener('load',function(){(window.requestIdleCallback||function(f){setTimeout(f,3000)})(go,{timeout:8000})})})();</script>
