@@ -31,10 +31,9 @@ if 'google-site-verification' not in h:
 #    - La entrada con el quokka espera hasta 30 s (antes 12) para no dejar la pantalla negra.
 glbs = re.findall(r'<link rel="preload" as="fetch" crossorigin(?:="anonymous")? href="(\./assets/models/[^"]+\.glb)"\s*/?>\n?', h)
 h = re.sub(r'<link rel="preload" as="fetch" crossorigin(?:="anonymous")? href="\./assets/models/[^"]+\.glb"\s*/?>\n?', '', h)
-glbs = list(dict.fromkeys(glbs))
-if glbs and 'q-tarde' not in h:
-    js = "<script id=\"q-tarde\">(function(){var L=" + json.dumps(glbs) + ";function va(){var r=document.getElementById('root');if(!(r&&r.firstElementChild&&!document.getElementById('q-ent')))return setTimeout(va,300);L.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=u;document.head.appendChild(l)})}va()})();</script>\n"
-    h = h.replace('</body>', js + '</body>', 1)
+# (21/12 tarde) Ya NO se vuelven a pedir con preload: el 3D los baja solo y el preload no coincidía,
+# así que cada modelo se bajaba dos veces (~10 MB de más). Si quedó el script viejo, se saca.
+h = re.sub(r'<script id="q-tarde">.*?</script>\n?', '', h, flags=re.S)
 h = h.replace("?true:_ph)?'lite':'full'", "?true:true)?'lite':'full'")
 IMGS = ['./assets/marca/boton-original.webp', './assets/marca/boton-selva.webp', './assets/marca/boton-park2.webp', './assets/promo/bpn.svg', './assets/promo/confiable.webp', './assets/promo/visa.webp', './assets/promo/master.webp']
 if 'q-img-pre' not in h:
