@@ -17,7 +17,9 @@
 <meta name="google-site-verification" content="FNhymLs_QaQs0iKJNqkAV70hRzU3OEebWkQDtcD_wHo" />
 </head>
 <body>
-<div id="app"><p class="muted" style="text-align:center;margin-top:30vh"><img class="tw3d" src="tuweeb-icono.svg" alt="tuweeb"></p></div>
+<div id="app"><p class="muted" style="text-align:center;margin-top:30vh"><img class="tw3d" src="tuweeb-icono.svg" alt="tuweeb"></p><p id="q-carga" class="muted" style="text-align:center;margin:1rem 1.5rem 0;font-weight:600;opacity:0;transition:opacity .4s"></p></div>
+<script>/* Quokka 21/12: mientras el sistema responde (a veces tarda), un mensaje para que no piensen que no anda */
+(function(){var c=/[?&]codigo=/.test(location.search),m=function(t){var e=document.getElementById("q-carga");if(e){e.textContent=t;e.style.opacity=1}};setTimeout(function(){m(c?"Buscando tu reserva…":"Cargando…")},1500);setTimeout(function(){m((c?"Buscando tu reserva… ":"Cargando… ")+"A veces tarda unos segundos, no cierres la página.")},6000);setTimeout(function(){m("Está tardando más de lo normal. Esperá un poco más o recargá la página.")},25000)})();</script>
 <script src="reservar.js?v=20261217b"></script>
 </body>
 </html>
