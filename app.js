@@ -3921,7 +3921,7 @@ void main() {
    </div>
   </div>
  </div>
-</div>`},{id:"sovej5t",type:"html",anim:{type:"none",ease:"inOutQuart",dur:.9,stagger:.09,mode:"block"},bg:window.TEMA?TEMA.hex("#216935"):"#216935",overlap:"cover",overlapShadow:.55,html:`<div style="container-type:inline-size;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:#fff;background:radial-gradient(120% 90% at 85% 10%,#2f8a49 0%,#216935 45%,#123d1f 100%)">
+</div>`},{id:"sovej5t",type:"html",anim:{type:"none",ease:"inOutQuart",dur:.9,stagger:.09,mode:"block"},bg:window.TEMA?TEMA.hex("#216935"):"#216935",overlap:"flat",overlapShadow:.55,html:`<div style="container-type:inline-size;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:#fff;background:radial-gradient(120% 90% at 85% 10%,#2f8a49 0%,#216935 45%,#123d1f 100%)">
  <div style="display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:6cqi 5cqi;padding:8cqi 6cqi;box-sizing:border-box;min-height:92vh">
   <div style="flex:0 1 420px;width:min(420px,80cqi);max-width:100%;background:#fff;border-radius:28px;padding:14px;box-sizing:border-box;box-shadow:0 26px 60px rgba(0,0,0,.28);transform:rotate(-2deg)"><img src="./assets/marca/boton-selva.webp" alt="Quokka Selva" style="display:block;width:100%;height:auto;border-radius:18px"></div>
   <div style="flex:1 1 300px;min-width:0;max-width:560px">
@@ -3936,7 +3936,7 @@ void main() {
    </div>
   </div>
  </div>
-</div>`},{id:"se5u7vt",type:"html",anim:{type:"none",ease:"inOutQuart",dur:.9,stagger:.09,mode:"block"},bg:"#F26624",overlap:"cover",overlapShadow:.55,html:`<div style="container-type:inline-size;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:#fff;background:radial-gradient(120% 90% at 85% 10%,#ff8a4c 0%,#F26624 45%,#b8420c 100%)">
+</div>`},{id:"se5u7vt",type:"html",anim:{type:"none",ease:"inOutQuart",dur:.9,stagger:.09,mode:"block"},bg:"#F26624",overlap:"flat",overlapShadow:.55,html:`<div style="container-type:inline-size;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;color:#fff;background:radial-gradient(120% 90% at 85% 10%,#ff8a4c 0%,#F26624 45%,#b8420c 100%)">
  <div style="display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:6cqi 5cqi;padding:8cqi 6cqi;box-sizing:border-box;min-height:92vh">
   <img src="./assets/marca/boton-park2.webp" alt="Quokka Park" style="flex:0 1 460px;width:min(460px,86cqi);max-width:100%;height:auto;filter:drop-shadow(0 22px 40px rgba(0,0,0,.25))">
   <div style="flex:1 1 300px;min-width:0;max-width:560px">
