@@ -114,6 +114,7 @@ Revisado el 2026-12-14.
 - 2026-12-21 · Reservas: mientras el sistema responde (a veces tarda 10 s o más, sobre todo con `?codigo=`) solo se veía el logo y la gente cerraba. Ahora en `reservar/index.html` aparece «Buscando tu reserva…» a los 1,5 s, «no cierres la página» a los 6 s y «recargá» a los 25 s.
 - 2026-12-21 · Ícono de la web (`assets/models/favicon.png`): era el marciano de Planeta Niños y salía al compartir por WhatsApp al lado del dominio. Ahora la cara de Quokka crema sobre azul. Todas las páginas lo piden con `?v=3` (en la portada lo pone `quokka-ajustes.py` en cada publicación).
 - 2026-12-21 · Link limpio: `quokkapelotero.com/quokka4` (y `/panel/quokka4`, `/reservar/quokka4`) ahora lleva a la página sin `?d=` (`404.html`), y si alguien entra con `?d=quokka4`, `tema.js` lo saca de la barra. Los datos ya eran de Quokka igual (sin `?d` usa quokka4).
+- 2026-12-24 · El 10% es solo en efectivo (estaban transfiriendo el monto con descuento): en el resumen, debajo de «Pago total en efectivo», aviso en rojo «Solo pagando en efectivo en el salón. Por transferencia no hay descuento.»; y si se reserva así, la página final ya no muestra los datos para transferir ni pide comprobante: dice cuánto pagar en efectivo, en qué salón y hasta cuándo, con botón para coordinar por WhatsApp (`reservar.js?v=20261224a`). El mail automático de la fábrica sigue hablando de transferencia (no se tocó la fábrica).
 
 **A medias**
 - Reservas reales cargadas a mano (28) sin nombre, teléfono ni pagos: dicen «Reserva» (o «Cumple de Maui») y la nota pide completarlas.

@@ -245,7 +245,7 @@ function formulario(error) {
   const incluyeEl = h('div', { class: 'incluye', hidden: true }), totEl = h('div', null), payBox = h('div', { class: 'pay' }), goBtn = h('button', { class: 'btn block', id: 'go' }, 'Confirmar reserva');
   const modoBox = h('div', { class: 'pay', hidden: true }, h('span', { class: 'muted small', style: 'font-weight:600' }, 'Cómo querés reservar'),
     h('label', null, h('input', { type: 'radio', name: 'modo', value: 'sena', checked: !S.pagoTotal, onchange: () => { S.pagoTotal = false; act(); } }), h('div', null, h('b', { class: 'm-sena' }))),
-    h('label', { class: 'm-totl' }, h('input', { type: 'radio', name: 'modo', value: 'total', checked: !!S.pagoTotal, onchange: () => { S.pagoTotal = true; S.tarjeta = null; act(); } }), h('div', null, h('b', { class: 'm-total' }))),
+    h('label', { class: 'm-totl' }, h('input', { type: 'radio', name: 'modo', value: 'total', checked: !!S.pagoTotal, onchange: () => { S.pagoTotal = true; S.tarjeta = null; act(); } }), h('div', null, h('b', { class: 'm-total' }), h('div', { class: 'small', style: 'color:#c0392b;font-weight:600;margin-top:.15rem' }, 'Solo pagando en efectivo en el salón. Por transferencia no hay descuento.'))),
     /* tarjeta de crédito en cuotas sin interés (paga el total, sin seña): se reserva y se manda todo por WhatsApp para que le pasen el link de pago */
     (S.cfg.tarjetas || []).map(tj => h('label', { class: 'm-tj' }, h('input', { type: 'radio', name: 'modo', value: 'tj-' + tj.clave, checked: !!(S.tarjeta && S.tarjeta.clave === tj.clave), onchange: () => { S.pagoTotal = false; S.tarjeta = tj; act(); } }), h('div', null, h('b', { class: 'm-tjt', 'data-c': tj.clave }), h('div', { class: 'muted small' }, 'Pagás el total con tarjeta de crédito. Te mandamos el link de pago por WhatsApp.')))));
   modoBox.querySelectorAll('input[name=modo]').forEach(i => i.addEventListener('change', () => { if (i.value === 'sena') S.tarjeta = null; }));
@@ -381,6 +381,16 @@ function resultado(r, nueva) {
         link ? h('a', { class: 'btn block wa', href: link, target: '_blank', rel: 'noopener' }, 'Enviar por WhatsApp') : '',
         h('p', { class: 'muted small', style: 'margin-top:.6rem' }, vence ? 'Te guardamos la fecha hasta el ' + vence.replace(/\.$/, '') + '.' : 'Te guardamos la fecha mientras coordinamos el pago.')),
       codigo, volver);
+  }
+  if (pend && /· pago total/i.test(r.plan || '')) {   // pago total con descuento = solo efectivo (no transferencia)
+    const salE = (S.pub.salones || []).find(x => x.id === r.salonId), dirE = salE && /park/i.test(salE.nombre) ? 'Río Negro 1145 - Neuquén' : 'Aguado 2280 - Neuquén';
+    const linkE = wa(`Hola! Hice la reserva ${r.codigo || r.id} a nombre de ${r.nombre} (${flarga(r.fecha)}, ${r.inicio} a ${r.fin} hs) con pago total en efectivo de ${money(r.total)}. ¿Cuándo me acerco a pagar?`);
+    const detE = h('div', { class: 'card', style: 'margin-top:1rem' }, h('dl', { class: 'kv' }, fila('Reserva de', r.nombre), fila('Fecha', flarga(r.fecha)), fila('Horario', r.inicio + ' a ' + r.fin + ' hs'), ...desglose(r), fila('Cumpleañero/a', r.ninoNombre ? r.ninoNombre + (r.ninoEdad ? ' · cumple ' + r.ninoEdad + ' años' : '') : ''), fila('Total en efectivo', money(r.total))));
+    return pagina(4, cab, codigo, h('div', { class: 'card' }, h('h3', { style: 'margin-bottom:.4rem' }, '💵 Pagás ' + money(r.total) + ' en efectivo'),
+        h('p', null, 'Acercate al salón (' + dirE + ')' + (vence ? ' antes del ' + vence.replace(/\.$/, '') : '') + ' y abonás el total en efectivo.'),
+        h('p', { class: 'small', style: 'color:#c0392b;font-weight:600' }, 'El descuento es solo en efectivo: no transfieras este monto. Si preferís transferir, escribinos y te pasamos el total sin descuento.'),
+        linkE ? h('a', { class: 'btn block wa', style: 'margin-top:.6rem', href: linkE, target: '_blank', rel: 'noopener' }, 'Coordinar el pago por WhatsApp') : ''),
+      detE, volver);
   }
   const det = h('div', { class: 'card', style: 'margin-top:1rem' }, h('dl', { class: 'kv' }, fila('Reserva de', r.nombre), fila('Fecha', flarga(r.fecha)), fila('Horario', r.inicio + ' a ' + r.fin + ' hs'), ...desglose(r), fila('Cumpleañero/a', r.ninoNombre ? r.ninoNombre + (r.ninoEdad ? ' · cumple ' + r.ninoEdad + ' años' : '') : ''), fila('Invitados', r.personas || ''), fila('Detalles', r.nota),
     fila('Total', money(r.total)), r.sena > 0 ? fila('Seña', money(r.sena)) : '', r.pagado ? fila('Pagado', money(r.pagado)) : '', (pend && r.sena > 0 && !r.pagado && r.total > r.sena ? fila('Saldo después de la seña', money(r.total - r.sena), 'deb') : fila(r.saldo > 0 ? 'Saldo a pagar' : 'Saldo', money(Math.max(0, r.saldo)), r.saldo > 0 ? 'deb' : 'ok'))));
