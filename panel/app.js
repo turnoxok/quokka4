@@ -919,7 +919,7 @@ async function vAjustes(main) {
     campo('Mail nuevo (es tu usuario para entrar)', inp('email', { type: 'email', required: true, autocomplete: 'email' })), campo('Tu clave actual', inp('clave', { type: 'password', required: true, autocomplete: 'current-password' })), h('button', { class: 'btn line' }, 'Cambiar mi mail'));
   const ios = /iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone;
   const app = S.instalar ? h('button', { class: 'btn soft', onclick: async () => { S.instalar.prompt(); await S.instalar.userChoice; S.instalar = null; render(); } }, '📲 Instalar como app') : ios ? h('p', { class: 'muted small' }, '📲 Para instalar en iPhone: tocá el botón Compartir de Safari y elegí "Agregar a inicio".') : h('p', { class: 'muted small' }, 'Si tu navegador lo permite, vas a ver acá el botón para instalar el panel como app.');
-  main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Ajustes')), h('div', { class: 'card' }, app), f, h('h3', { class: 'sec' }, 'Encargada'), bloqueEncargada(), h('h3', { class: 'sec' }, 'Seguridad'), h('div', { class: 'card' }, h('p', { class: 'muted small' }, 'Tu usuario es tu mail: ' + S.user.email + '. Para cambiarlo alcanza con tu clave actual.'), ce, h('h4', { style: 'margin:1.2rem 0 .4rem' }, 'Cambiar clave'), cf));
+  main.replaceChildren(h('div', { class: 'bar' }, h('h2', null, 'Ajustes')), h('div', { class: 'card' }, app), f, h('h3', { class: 'sec' }, 'Google Calendar'), bloqueCalendario(), h('h3', { class: 'sec' }, 'Encargada'), bloqueEncargada(), h('h3', { class: 'sec' }, 'Seguridad'), h('div', { class: 'card' }, h('p', { class: 'muted small' }, 'Tu usuario es tu mail: ' + S.user.email + '. Para cambiarlo alcanza con tu clave actual.'), ce, h('h4', { style: 'margin:1.2rem 0 .4rem' }, 'Cambiar clave'), cf));
 }
 
 /* ───── INICIO: botonera de 3 columnas (reemplaza la barra de abajo en el celular) ───── */
@@ -1125,6 +1125,32 @@ async function vEncargada(main) {
 }
 /** En Ajustes (dueña): crear el acceso de la encargada, cambiarle la clave o quitárselo. */
 const claveNueva = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(10)); return [...r].map(n => A[n % A.length]).join(''); };
+function bloqueCalendario() {   // las reservas (cumples y hs de juego) en el Google Calendar de la dueña (fábrica: Calendario.gs)
+  const cont = h('div', { class: 'card' }, h('p', { class: 'muted small' }, 'Cargando…'));
+  const cuando = f => { try { return new Date(f).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  const pintar = st => {
+    if (!st.activo) {
+      const em = inp('cal', { type: 'email', required: true, placeholder: 'tunombre@gmail.com', autocomplete: 'off' });
+      const f = h('form', { onsubmit: ev => { ev.preventDefault(); accion($('button', f), async () => { pintar(await llamar('admin.calGuardar', { activo: true, calendario: em.value })); toast('Calendario conectado', 'ok'); }); } },
+        campo('Gmail de tu calendario', em), h('button', { class: 'btn block' }, 'Conectar mi calendario'));
+      cont.replaceChildren(h('p', { class: 'muted small', style: 'margin-top:0' }, 'Cada reserva (cumples y hs de juego) aparece sola en tu Google Calendar, con salón, combo, cumpleañero, teléfono y lo que falta cobrar. Si se cancela o cambia de fecha, se corrige sola. Lo que cargues vos a mano en tu calendario no se toca.'),
+        h('ol', { class: 'small', style: 'padding-left:1.2rem;line-height:1.5' },
+          h('li', null, 'Abrí Google Calendar en la compu → ⚙ Configuración → elegí tu calendario → «Compartir con personas específicas».'),
+          h('li', null, 'Agregá ', h('b', null, st.cuenta || 'la cuenta del sistema'), ' con el permiso «Hacer cambios en los eventos».'),
+          h('li', null, 'Poné tu Gmail acá abajo y tocá «Conectar».')), f);
+      return;
+    }
+    const u = st.ultimo;
+    cont.replaceChildren(h('p', { style: 'margin-top:0' }, '✅ Conectado a ', h('b', null, st.calendario)),
+      h('p', { class: 'muted small' }, 'Se actualiza solo cada 10 minutos. Pendientes en amarillo, cumples confirmados en verde y hs de juego en celeste.'),
+      u ? (u.error ? h('p', { class: 'small err' }, 'Último intento (' + cuando(u.fecha) + '): ' + u.error)
+        : h('p', { class: 'muted small' }, 'Última actualización: ' + cuando(u.fecha) + (u.creados || u.cambiados || u.borrados ? ' · ' + [u.creados ? u.creados + ' nuevas' : '', u.cambiados ? u.cambiados + ' corregidas' : '', u.borrados ? u.borrados + ' sacadas' : ''].filter(Boolean).join(', ') : ' · sin cambios'))) : '',
+      h('button', { class: 'btn soft block', onclick: e => accion(e.currentTarget, async () => { pintar(await llamar('admin.calSincronizar', {})); toast('Calendario actualizado', 'ok'); }) }, 'Actualizar ahora'),
+      h('button', { class: 'btn line block', style: 'margin-top:.5rem', onclick: e => { if (!confirm('¿Desconectar el calendario? Lo que ya está cargado queda en tu calendario, pero no se actualiza más.')) return; accion(e.currentTarget, async () => { pintar(await llamar('admin.calGuardar', { activo: false })); toast('Calendario desconectado', 'ok'); }); } }, 'Desconectar'));
+  };
+  llamar('admin.calLeer', {}).then(pintar).catch(e => cont.replaceChildren(h('p', { class: 'muted small' }, /desconocida/i.test(e.message) ? 'Todavía no está disponible. Avisale a tuweeb.' : e.message)));
+  return cont;
+}
 function bloqueEncargada() {
   const cont = h('div', { class: 'card' }, h('p', { class: 'muted small' }, 'Cargando…'));
   const pintar = async () => {
